@@ -131,8 +131,8 @@ Brier 得分同样在 <span class="math inline">\(q=p\)</span>
 处取得唯一最小值。</p>
 <p><strong>分解的学术含义</strong>：期望 Brier 得分同时刻画了
 “报告概率与经验频率的偏差（校准）” 与 “预测的极端程度（锐度）”，即Brier
-可拆为"校准项（报告概率与经验频率的偏差）+
-锐度项（预测是否敢给极端值）"，可同时惩罚预测错误与过度自信，因此成为校准导向强化学习的核心奖励组件【2503.02623、2507.16806】。</p>
+可拆为“校准项（报告概率与经验频率的偏差）+
+锐度项（预测是否敢给极端值）”，可同时惩罚预测错误与过度自信，因此成为校准导向强化学习的核心奖励组件【2503.02623、2507.16806】。</p>
 <hr />
 <h3 id="a3-rlcr-定理双目标同时最优">A.3 RLCR 定理：双目标同时最优</h3>
 <p>RLCR 奖励函数【2507.16806】形式为： <span
@@ -162,7 +162,7 @@ Savage–Dawid 表示 <span
 class="math inline">\(S&#39;(p,1)=-(1-p)\omega(p))、(S&#39;(p,0)=p\omega(p)\)</span>，可得<span
 class="math inline">\(W&#39;(p)=\lambda-[S(p,1)-S(p,0)]\)</span>；</p>
 <ul>
-<li><p>W 关于 p 单调（即"已校准预测越可能对、期望奖励越高"）的充分条件是
+<li><p>W 关于 p 单调（即“已校准预测越可能对、期望奖励越高”）的充分条件是
 <span
 class="math inline">\(\max_p[S(p,1)-S(p,0)]\le\lambda\)</span></p></li>
 <li><p><strong>为什么必须有界</strong>：</p></li>
@@ -176,7 +176,7 @@ class="math inline">\(p\to0\)</span> 时无界，任何有限 <span
 class="math inline">\(\lambda\)</span> 都存在 <span
 class="math inline">\(p_y&lt;p_y&#39;\)</span> 但 <span
 class="math inline">\(W(p_y)&gt;W(p_y&#39;)\)</span>
-的区域：<strong>策略因此偏好"更没把握的答案"，即故意答错并报 0
+的区域：<strong>策略因此偏好“更没把握的答案”，即故意答错并报 0
 置信度来获取校准奖励</strong>。</p></li>
 </ul>
 </blockquote>
@@ -229,8 +229,8 @@ q,o_{i,&lt;t})}\)</span>，结果监督下的组内优势为<span
 class="math inline">\(\hat
 A_i=\frac{r_i-\mathrm{mean}(\{r_1,\dots,r_G\})}{\mathrm{std}(\{r_1,\dots,r_G\})}\)</span>；</p>
 <p>优势仅在同一题目的 <span class="math inline">\(G\)</span>
-个输出内部归一化，相当于以组均值为基线：由样本难度引入的共享分量在组内相消，策略只需学习"同一题下哪些回答相对更优"。</p>
-<p>另一个值得注意的区别是 KL 散度的处理方式：PPO 将 KL
+个输出内部归一化，相当于以组均值为基线：由样本难度引入的共享分量在组内相消，策略只需学习“同一题下哪些回答相对更优”。</p>
+<p>另一处差异在于 KL 散度的处理方式：PPO 将 KL
 惩罚以奖励塑形的形式混入奖励信号，而 GRPO
 将其作为显式正则项直接加入损失（原实现取 <span
 class="math inline">\(\beta=0.04\)</span>）。二者的系统性对比如下表所示。</p>
@@ -278,8 +278,8 @@ class="math inline">\(\beta=0.04\)</span>）。二者的系统性对比如下表
 家族对奖励与优势各引入一处改动：</p>
 <ol type="1">
 <li><p><strong>奖励函数替换</strong>：将 <span
-class="math inline">\(r_i\)</span> 由二元正确性替换为 RLCR 式的"正确性 +
-Brier 分数"组合（见 A.3 节），或直接采用严格恰当评分规则——Rewarding
+class="math inline">\(r_i\)</span> 由二元正确性替换为 RLCR 式的“正确性 +
+Brier 分数”组合（见 A.3 节），或直接采用严格恰当评分规则——Rewarding
 Doubt
 即以对数评分作为奖励，并对答案施行两阶段冻结【2503.02623】；</p></li>
 <li><p><strong>优势去标准化</strong>：RLCR

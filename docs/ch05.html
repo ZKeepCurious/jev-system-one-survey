@@ -121,9 +121,9 @@ href="https://archerhume.com/posts/jevs-architecture-unmasked">https://archerhum
 被算一次、多问题在其上分叉，加问题才既不重算 state、又不互相污染；</p>
 <blockquote>
 <ul>
-<li><p>开源项目 kev 也有提到 "the shared-state trick only needs the KV
+<li><p>开源项目 kev 也有提到 “the shared-state trick only needs the KV
 cache of the state to be computed once and reused across
-questions"，直接支持了这一推断；</p></li>
+questions”，直接支持了这一推断；</p></li>
 <li><p>github.com/jaredpalmer/kev；</p></li>
 </ul>
 </blockquote>
@@ -310,7 +310,7 @@ Option-Marker）定位，取该锚点的隐状态过一个小型打分头，soft
 <td>T4 延迟：单问英文 39.5ms / 多语 32.8ms；<br> 10 问批量
 158.6ms（15.9/q）/ 72.3ms（7.2/q）；<br> 50 问 337ms（6.8/q）。<br>
 校准：typed raw ECE 0.213→0.081（温度后）、意图分类 0.206→0.111</td>
-<td><strong>本路线标杆，且唯一把"怎么做"完整公开</strong>：别人只给目标不给方法，它把
+<td><strong>本路线标杆，且唯一把“怎么做”完整公开</strong>：别人只给目标不给方法，它把
 Jev 的 RLCD
 训练配方（怎么设计奖励、怎么探索）全部开源，别人能照着复现；还老实承认标签很多时表现差（77
 类只 0.425）</td>
@@ -323,7 +323,7 @@ Jev 的 RLCD
 <td>JevBench hard（111 题×4 排序）：1.1 翻转 49.5% → 1.2 降到 0%；score
 任务翻转熵 0.61→0.00。<br> 延迟 p50 0.096s（4 vCPU Xeon
 8488C，OpenVINO）/ 0.023s（A10G）</td>
-<td><strong>解决"选项顺序影响答案"的洁癖方案</strong>：改一处结构（选项只看共享前提+自己、位置编号从前提后重数），让"打乱选项"在数学上根本不改变判断——原来一打乱就错一半，现在彻底免疫（顺序不变性）</td>
+<td><strong>解决“选项顺序影响答案”的洁癖方案</strong>：改一处结构（选项只看共享前提+自己、位置编号从前提后重数），让“打乱选项”在数学上根本不改变判断——原来一打乱就错一半，现在彻底免疫（顺序不变性）</td>
 <td>github.com/wfzyx/von</td>
 </tr>
 <tr>
@@ -332,9 +332,9 @@ Jev 的 RLCD
 <td>是</td>
 <td>自报 ~20–25ms/决策、浏览器 WebGPU 内 &lt;600MB 推理；<br> flip rate
 7.41%（Kev-0.5B）→ 4.76%</td>
-<td><strong>两套头分工管"对不对"和"信不信"</strong>（Distribution Head
+<td><strong>两套头分工管“对不对”和“信不信”</strong>（Distribution Head
 对齐答案 + Confidence Head
-专门管置信度），再用"打乱选项"的对称惩罚把"换个顺序就翻答案"从 7.4% 压到
+专门管置信度），再用“打乱选项”的对称惩罚把“换个顺序就翻答案”从 7.4% 压到
 4.8%；<br>
 <strong>坑</strong>：所有数字都是自己报的、跑在自己整理的数据上、没经第三方复核，要打折看</td>
 <td>全部数字跑在作者自定义留出集、未经第三方复核；github.com/Heman10x-NGU/openJev-verdict-2.0</td>
@@ -345,7 +345,7 @@ Jev 的 RLCD
 <td>是（CE 训练；RLCD 后训练 roadmap 标注）</td>
 <td><br></td>
 <td><strong>证明决策头可以又小又专</strong>：用最小 0.6B
-模型跑通"按题型分头"（单选/是非/打分各配一个头），一个前向算完全部；<br>
+模型跑通“按题型分头”（单选/是非/打分各配一个头），一个前向算完全部；<br>
 <strong>坑</strong>：只在游戏（Maze/Snake/ViZDoom）上测过，换到客服/路由场景迁移性要自己验证</td>
 <td>github.com/TianyuCodings/NanoJev</td>
 </tr>
@@ -397,8 +397,8 @@ LLM2Jev）与 LoRA/全参微调类（kev / Nimble / jevk5 / decider）；</p></l
 <td>在 RTX 3090（21 条二值判据，median of 3）上：直接读 typed logits
 1.023s（0 输出 token） vs 自回归生成 JSON 数组 5.332s（111 token）—— 快
 5.21×</td>
-<td><strong>"只读不说"比"让它写答案"快 5
-倍</strong>：完全不用训练，冻结模型直接读分数；同时很诚实——<strong>它明确说返回的是"给定选项下的概率"、不是真实置信度，用之前得自己校准</strong></td>
+<td><strong>“只读不说”比“让它写答案”快 5
+倍</strong>：完全不用训练，冻结模型直接读分数；同时很诚实——<strong>它明确说返回的是“给定选项下的概率”、不是真实置信度，用之前得自己校准</strong></td>
 <td>github.com/TheoLeeCJ/SemIf-OpenJev</td>
 </tr>
 <tr>
@@ -408,8 +408,8 @@ k]）</td>
 <td>否（微调仅对小模型/高基数有 targeted 收益）</td>
 <td>冻结开箱 JevBench 81.4% / ECE 0.057，与同基座微调社区模型打平；<br>
 三后端 P50 48ms / P95 346ms（对照 Jev 1.13.0 P50 652ms）</td>
-<td><strong>两个贡献</strong>：一是编号办法打破"最多 16
-个选项"的天花板（前缀自由编号），任意多选项都能一次打分；二是给给出了见解——<strong>4B
+<td><strong>两个贡献</strong>：一是编号办法打破“最多 16
+个选项”的天花板（前缀自由编号），任意多选项都能一次打分；二是给给出了见解——<strong>4B
 以上的大模型不训练就够准，硬微调反而更差</strong></td>
 <td>arXiv:2610.02076<br></td>
 </tr>
@@ -419,9 +419,9 @@ k]）</td>
 <td>是</td>
 <td>H100 上 Kev-4B 6 问短文本 18.1/12.9ms（新文本/缓存后）；<br> 温度
 0.8B 2.35 / 4B 2.41 / 9B 2.19 / 27B 1.32</td>
-<td><strong>全生态最透明的踩坑记录</strong>：本想"把多个问题打包成一条、用掩码隔开"省算力，结果发现底层注意力机制（Gated
-DeltaNet）根本不理会你设的隔离，<strong>打包在机制上不成立；只好退回"每问一行、state
-缓存复用"，两种做法差距 &lt;4e-6</strong></td>
+<td><strong>全生态最透明的踩坑记录</strong>：本想“把多个问题打包成一条、用掩码隔开”省算力，结果发现底层注意力机制（Gated
+DeltaNet）根本不理会你设的隔离，<strong>打包在机制上不成立；只好退回“每问一行、state
+缓存复用”，两种做法差距 &lt;4e-6</strong></td>
 <td>github.com/jaredpalmer/kev</td>
 </tr>
 <tr>
@@ -430,9 +430,9 @@ DeltaNet）根本不理会你设的隔离，<strong>打包在机制上不成立�
 <td>是（CE；创新在数据整编）</td>
 <td>H100 中位 106ms（对照同报告 Jev 1.13.0 API 中位 246.7ms）；温度
 T=2.179</td>
-<td><strong>创新在"怎么造训练数据"不在算法</strong>：改一个关键事实就让答案翻转、删掉证据就让它"我不知道"，用这套对比式数据训练；<br>
-<strong>坑：训练算法还是老一套，且"打分"类题型越训越离谱（ECE
-反升），被当"全局单一温度对异构负载不够"的反例</strong></td>
+<td><strong>创新在“怎么造训练数据”不在算法</strong>：改一个关键事实就让答案翻转、删掉证据就让它“我不知道”，用这套对比式数据训练；<br>
+<strong>坑：训练算法还是老一套，且“打分”类题型越训越离谱（ECE
+反升），被当“全局单一温度对异构负载不够”的反例</strong></td>
 <td>github.com/bespokelabsai/nimble</td>
 </tr>
 <tr>
@@ -440,7 +440,7 @@ T=2.179</td>
 <td>Qwen3.5-4B/9B + 蒸馏 LoRA，SemIf 式字母 softmax</td>
 <td>是</td>
 <td>H100 短决策 13.2ms（eager ≈70ms）；<br> CUDA graph 预编译<br></td>
-<td><strong>选项多就走"分组淘汰赛"</strong>（≤16 一次算，&gt;16
+<td><strong>选项多就走“分组淘汰赛”</strong>（≤16 一次算，&gt;16
 分几轮淘汰）；配了双温度修补淘汰造成的失准；<strong>坑：两个温度都只在
 500 条小数据上拟合、且不敢动最终答案</strong></td>
 <td>github.com/allebee/jevk5<br></td>
@@ -453,7 +453,7 @@ softmax）</td>
 <td>训练管线 = 5B 泰语 tokens CPT（≈1 天）+ 决策 SFT（≈0.5 天）+
 后校准，1× H100 约 1.5 天完成全流程<br></td>
 <td><strong>把整套范式搬去低资源语言（泰语）的完整配方</strong>：1 张卡
-1.5 天跑完；也是这条路线里少见的"整个脑袋重训"（全参重训 slot
+1.5 天跑完；也是这条路线里少见的“整个脑袋重训”（全参重训 slot
 head）而不是只加小补丁</td>
 <td>github.com/iapp-technology/openthai-systemone</td>
 </tr>
@@ -464,8 +464,8 @@ head）而不是只加小补丁</td>
 <td>—</td>
 <td><strong>核心发现：微调反而是坑</strong>——花大力气做的 4 套 LoRA +
 27B
-教师蒸馏，只在"长得像训练数据"的输入上赢，<strong>一遇到又长又模糊的真问题就失灵</strong>；真正有用的<strong>是几个读出技巧（字母化
-yes/no、拆"证据/标准"、正反两遍平均）</strong></td>
+教师蒸馏，只在“长得像训练数据”的输入上赢，<strong>一遇到又长又模糊的真问题就失灵</strong>；真正有用的<strong>是几个读出技巧（字母化
+yes/no、拆“证据/标准”、正反两遍平均）</strong></td>
 <td>github.com/kshetrajna12/reflex</td>
 </tr>
 <tr>
@@ -473,8 +473,8 @@ yes/no、拆"证据/标准"、正反两遍平均）</strong></td>
 <td>Qwen3.5 2B/4B/35B-A3B + Gemma-4 12B/31B，slot 读出 + CE</td>
 <td>是</td>
 <td>现成 instruct 基座 + 拟合温度在 Decision Index 上排 #2/#8<br></td>
-<td><strong>"现成模型 + 调个温度"就能上榜</strong>，没蒸馏 Jev
-任何东西；<strong>它提醒大家：动手训练前先证明"微调真比现成模型直接读出更好"</strong></td>
+<td><strong>“现成模型 + 调个温度”就能上榜</strong>，没蒸馏 Jev
+任何东西；<strong>它提醒大家：动手训练前先证明“微调真比现成模型直接读出更好”</strong></td>
 <td>github.com/Mapika/decider<br></td>
 </tr>
 </tbody>
@@ -520,8 +520,8 @@ in-distribution dev loss 从 0.65 单调降到 0.002，但 JevBench 却从 81.4
 1.13.0 零样本 72.7%）；<br> 共享前缀 KV 复用，砍掉冗余 backbone token
 操作 92.4%（延迟 609.65→298.91ms，约 −51%，最大概率差 0.000508
 且答案不变）</td>
-<td><strong>让"选项怎么排列"在数学上彻底不掺进打分</strong>（置换等变头），比"训练时打乱选项"更根治；多个问题共用一段计算能省约一半时间；<strong>全生态唯一给"比
-Laya 高 2.25 个点"配了置信区间
+<td><strong>让“选项怎么排列”在数学上彻底不掺进打分</strong>（置换等变头），比“训练时打乱选项”更根治；多个问题共用一段计算能省约一半时间；<strong>全生态唯一给“比
+Laya 高 2.25 个点”配了置信区间
 [+0.65,+3.90]</strong>，不是空口报数<br></td>
 <td>github.com/malevrigns/agent-jev</td>
 </tr>
@@ -531,7 +531,7 @@ Laya 高 2.25 个点"配了置信区间
 <td>是</td>
 <td>—</td>
 <td><strong>把 RL
-当严谨实验做</strong>：固定种子、只按"测试数据和训练数据像不像"分组（同集/同结构近料/同结构异料/结构缺失）报告；<strong>结论扎心：训练时没见过的结构，RL
+当严谨实验做</strong>：固定种子、只按“测试数据和训练数据像不像”分组（同集/同结构近料/同结构异料/结构缺失）报告；<strong>结论扎心：训练时没见过的结构，RL
 不但没帮上忙、还比不训练更差</strong></td>
 <td>github.com/Astro-Han/decision-head-rlcd<br></td>
 </tr>
@@ -543,7 +543,7 @@ Laya 高 2.25 个点"配了置信区间
 81%<strong>（相同风险预算下覆盖更多可回答样本）</strong>；MMLU-Pro acc
 42.3→47.7</td>
 <td><strong>把 RLCD
-拆成两段做</strong>（先校准答案、再强化推理过程），同样风险预算下能答对的题明显变多；<strong>注意：准确率提升不大，主要改善的是"自信程度/校准"</strong></td>
+拆成两段做</strong>（先校准答案、再强化推理过程），同样风险预算下能答对的题明显变多；<strong>注意：准确率提升不大，主要改善的是“自信程度/校准”</strong></td>
 <td>github.com/ZimmyGao/openjev-rlcd<br> 论文：2609.38850</td>
 </tr>
 </tbody>
@@ -638,7 +638,7 @@ typed 决策；</p>
 <td>否（L0/L1 无梯度；L2 闭式解读出头）</td>
 <td>Banking77 20-way（300 题）：准确率 0.747→0.807、ECE 0.240→0.095、≤5%
 错误下可自动决策比例 7.7%→52.0%；order-flip 率 0.230→0.073</td>
-<td><strong>最优雅：不用训练</strong>——从模型中间层"解一道线性方程"就得到打分头（闭式读出头），再让选项转着圈各看一遍、平均掉位置偏见（K
+<td><strong>最优雅：不用训练</strong>——从模型中间层“解一道线性方程”就得到打分头（闭式读出头），再让选项转着圈各看一遍、平均掉位置偏见（K
 次旋转去偏）；<strong>效果：校准好了，能放心自动拍板的比例从 7.7% 涨到
 52%</strong><br></td>
 <td>论文：2610.00831（Nokia Sunnyvale + 腾讯混元）</td>
@@ -650,8 +650,8 @@ typed 决策；</p>
 <td>64 决策独立 vs 共享评分中位 37.30s→2.40s；生成 JSON 在 4/16/64
 决策下未通过完整 schema</td>
 <td><strong>只算旁证、不算质量证据</strong>：在苹果芯片上只跑到早期
-demo（输出的 JSON 格式都不完整），能证明"多个问题共用一次图像特征能省约
-15 倍时间"，但别拿它当"效果好不好"的证据</td>
+demo（输出的 JSON 格式都不完整），能证明“多个问题共用一次图像特征能省约
+15 倍时间”，但别拿它当“效果好不好”的证据</td>
 <td>github.com/hr98w/jev-visual</td>
 </tr>
 <tr>
@@ -660,7 +660,7 @@ demo（输出的 JSON 格式都不完整），能证明"多个问题共用一次
 <td>是（含专用 typed head 对照）</td>
 <td>独立串行 50.7ms/题 → 批量不共享前缀 19.3ms（2.6×）→ 共享前缀+同批
 5.7ms/题（176 Q/s，相对串行 8.9×）</td>
-<td><strong>全生态唯一把两个提速来源分开测</strong>：<strong>"一次处理多个问题"和"复用算过的部分"各值多少，结论是两样都得要（正交）</strong>；还严谨证明：专门加个打分头并不比直接读模型原分数更准（macro
+<td><strong>全生态唯一把两个提速来源分开测</strong>：<strong>“一次处理多个问题”和“复用算过的部分”各值多少，结论是两样都得要（正交）</strong>；还严谨证明：专门加个打分头并不比直接读模型原分数更准（macro
 0.761 vs 0.761）</td>
 <td>论文:2609.25845</td>
 </tr>
@@ -669,8 +669,8 @@ demo（输出的 JSON 格式都不完整），能证明"多个问题共用一次
 <td>Qwen3.5-VL 2B/4B</td>
 <td>混合（frozen / 语言侧 LoRA / held-out 温度校准三阶段分离）</td>
 <td>Pets frozen 2B 60.13% → 64-shot adapted 92.40%（+32.3pp）</td>
-<td><strong>把"看图做决定"定义成一套标准合同</strong>（图+运行时的选项清单+程序返回稳定
-ID）；严谨证明效果提升<strong>全来自小适配器（LoRA）、"换读出方式"贡献是
+<td><strong>把“看图做决定”定义成一套标准合同</strong>（图+运行时的选项清单+程序返回稳定
+ID）；严谨证明效果提升<strong>全来自小适配器（LoRA）、“换读出方式”贡献是
 0</strong></td>
 <td>论文:2609.29283（南大/MSRA）</td>
 </tr>
@@ -737,7 +737,7 @@ F：推理服务形态【工程化】</h3>
 <td>Laya 权重的 Apple MLX 原生运行时（零 PyTorch）</td>
 <td>M3 Max 单短问题 P50：421M 英文 13.42ms、322M 多语 7.39ms；<br>
 峰值分配 943.6/687.6 MiB</td>
-<td><strong>最值得抄的运维细节——防"过度自信"</strong>：上游给的温度会把"硬币两面"都报成"几乎确定"，运行时把它钳回安全区间（[0.5,5.0]），还逐个警告你每个被钳的桶</td>
+<td><strong>最值得抄的运维细节——防“过度自信”</strong>：上游给的温度会把“硬币两面”都报成“几乎确定”，运行时把它钳回安全区间（[0.5,5.0]），还逐个警告你每个被钳的桶</td>
 <td>github.com/mizorewww/laya-mlx<br></td>
 </tr>
 <tr>
@@ -747,7 +747,7 @@ F：推理服务形态【工程化】</h3>
 0.154J（较编译 MLX FP16 好 2.78×）</td>
 <td><strong>在苹果神经引擎上又快又省电</strong>（每个决策能耗好 2.78
 倍）；<strong>坑</strong>：硬件只认 96 个 token，长文要
-91.7ms——作者自己用反例说明"短文的快别外推"</td>
+91.7ms——作者自己用反例说明“短文的快别外推”</td>
 <td>github.com/mizorewww/laya-coreml</td>
 </tr>
 <tr>
@@ -755,7 +755,7 @@ F：推理服务形态【工程化】</h3>
 <td>单个 ONNX 图，Node.js/TypeScript 直接 import（零 Python）</td>
 <td>Apple-silicon CPU 三问题热身后约 140ms</td>
 <td><strong>导成一个文件、Node.js 直接用、不用
-Python</strong>；导出时打印"和原版差约 1e-5"当作转换质量的签名，输出和
+Python</strong>；导出时打印“和原版差约 1e-5”当作转换质量的签名，输出和
 Python 版四位小数一致</td>
 <td>github.com/receptron/laya</td>
 </tr>
@@ -774,7 +774,7 @@ SGLang 官方原生决策端点取代，只当参考</td>
 API），Qwen3.5-4B+LoRA</td>
 <td>vLLM bf16 p50 74.9ms、NVFP4 53.3ms</td>
 <td><strong>诚实负面样本</strong>：自己试了两种 RLCD
-路线、两次都变差、没好意思发模型——说明"RLCD 复现还没稳定赚钱"</td>
+路线、两次都变差、没好意思发模型——说明“RLCD 复现还没稳定赚钱”</td>
 <td>github.com/abhishek085/open-spark-jev</td>
 </tr>
 <tr>
@@ -782,7 +782,7 @@ API），Qwen3.5-4B+LoRA</td>
 <td>应用侧适配层：wire 合同 + provider
 注册表（jev/jeff/kev/localjev/openthai-systemone/openrouter）</td>
 <td>—</td>
-<td><strong>"接线"样板</strong>：一个标准接口背后可以接 Jev/kev
+<td><strong>“接线”样板</strong>：一个标准接口背后可以接 Jev/kev
 等好几个后端，自带置信门槛、熔断这些生产保护；也揭开了生态里各种别名到底是哪个</td>
 <td>github.com/docxology/daf-jev</td>
 </tr>
@@ -956,7 +956,7 @@ id="528数据面横切训练数据与配方生态">5.2.8、数据面横切：训
 <td>将 Jev 封装为 agent skills，让 agent 在分支点调 typed decision
 而非自由文本<br></td>
 <td>MIT，1,013星，9 天 +25%（消费层增长最快）<br> <strong>把 Jev 包成
-agent 的"技能"</strong>：让 agent
+agent 的“技能”</strong>：让 agent
 在岔路口调用它做判断、而不是自己乱写文本；是消费层里涨得最快的</td>
 <td>github.com/kerpopule/hermes-jev-skills</td>
 </tr>

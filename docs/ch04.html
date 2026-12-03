@@ -130,8 +130,8 @@ href="https://docs.typesafe.ai/primitives">https://docs.typesafe.ai/primitives</
 较大时先对各选项独立打分、再做显式选择（两阶段）</td>
 <td><code>choice</code> / <code>probabilities</code>（和为 1）/
 <code>confidence</code></td>
-<td><strong>每 Choice 最多 255 个选项</strong>；api.md："You can have a
-maximum of 255 options per Choice"</td>
+<td><strong>每 Choice 最多 255 个选项</strong>；api.md：“You can have a
+maximum of 255 options per Choice”</td>
 </tr>
 <tr>
 <td>Score</td>
@@ -139,8 +139,8 @@ maximum of 255 options per Choice"</td>
 为概率加权期望位置（可落在两层之间）</td>
 <td><code>score</code> / <code>legend</code> /
 <code>probabilities</code> / <code>confidence</code></td>
-<td><strong>至少 2 级、最多 10 级</strong>；api.md："A Score should have
-at least two levels; the API accepts up to 10"</td>
+<td><strong>至少 2 级、最多 10 级</strong>；api.md：“A Score should have
+at least two levels; the API accepts up to 10”</td>
 </tr>
 <tr>
 <td>Noul</td>
@@ -183,15 +183,15 @@ POST /v1/systemone
 <tbody>
 <tr>
 <td>并行独立评估</td>
-<td>"Every question is evaluated independently, so <strong>adding more
-questions does not create context-rot</strong>"</td>
+<td>“Every question is evaluated independently, so <strong>adding more
+questions does not create context-rot</strong>”</td>
 <td>同一 state
 上独立承载多少问题，问题之间互不污染；这是对生成式模型“多问共上下文导致提示干扰”的结构性回答</td>
 </tr>
 <tr>
 <td>扇出延迟近常数</td>
-<td>fan-out.md："sending many questions in a single API call… adding
-more questions usually has little effect on response time"</td>
+<td>fan-out.md：“sending many questions in a single API call… adding
+more questions usually has little effect on response time”</td>
 <td>多问题摊销的是同一次 state
 处理成本；官方<strong>未给</strong>单请求问题数硬上限【问题数量不上限】</td>
 </tr>
@@ -227,9 +227,9 @@ href="https://docs.typesafe.ai/primitives/choice.md](https://docs.typesafe.ai/pr
 </ul></li>
 <li><p><strong>高基数 Choice 走两阶段</strong>：</p>
 <ul>
-<li><p>官方博客原文 "Jev supports a cardinality up to 255. For the
+<li><p>官方博客原文 “Jev supports a cardinality up to 255. For the
 higher cardinality choices, we do a 2 stage-system of scoring
-independently then making an explicit choice"【官方，[<a
+independently then making an explicit choice”【官方，[<a
 href="https://typesafe.ai/blog](https://typesafe.ai/blog">https://typesafe.ai/blog](https://typesafe.ai/blog</a>)】</p></li>
 <li><p>这解释了为什么 255
 不是“模型一次能看见多少选项”的语义上限，而是“显式选择阶段”的工程上限；</p></li>

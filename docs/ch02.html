@@ -52,7 +52,7 @@ window.MathJax = {
 </aside>
 <main class="main"><div class="prose">
 <h2
-id="21为什么生成是决策的错误抽象">2.1、为什么"生成"是决策的错误抽象</h2>
+id="21为什么生成是决策的错误抽象">2.1、为什么“生成”是决策的错误抽象</h2>
 <blockquote>
 <p>核心观点：<strong>将决策视作文本生成问题，是一种昂贵的、不可靠的、且不可信的错误抽象！</strong></p>
 </blockquote>
@@ -61,8 +61,8 @@ id="21为什么生成是决策的错误抽象">2.1、为什么"生成"是决策�
 <li><p><strong>在同一个端点上并行评估任意多个问题，端到端延迟
 70–500ms，输入按 42 美元/10 亿 token 计费、输出免费【</strong><a
 href="https://docs.typesafe.ai/models.md">https://docs.typesafe.ai/models.md</a><strong>，2026-1005】；</strong></p></li>
-<li><p><strong>与同期前沿 LLM 相比，"40x–200x faster for the same levels
-of frontier intelligence"；并且在其工作流评测中宣称 193.6x
+<li><p><strong>与同期前沿 LLM 相比，“40x–200x faster for the same levels
+of frontier intelligence”；并且在其工作流评测中宣称 193.6x
 faster、444.6x cheaper【</strong><a
 href="https://typesafe.ai/blog">https://typesafe.ai/blog</a><strong>，2026-09-15
 发布】；</strong></p></li>
@@ -82,8 +82,8 @@ token——包括理由、格式、模板、客套——再让调用方解析这
 【github.com/TheoLeeCJ/SemIf-OpenJev】给出了一个干净的同模型对照：</p>
 <ul>
 <li><p>在同一冻结模型（Qwen3.5-4B）、同一 GPU（RTX
-3090）、同一组二值判断任务上，把"让模型生成一句带答案的
-JSON"与"直接读两个选项 token 上的 logits"做对照</p></li>
+3090）、同一组二值判断任务上，把“让模型生成一句带答案的
+JSON”与“直接读两个选项 token 上的 logits”做对照</p></li>
 <li><p>读出路径耗时 1.023 秒（产出 0 个 token），生成路径耗时 5.332
 秒（产出 111 个 token），前者快约 <strong>5.21×【尽管生成路径的首 token
 只要 0.489s】；</strong></p></li>
@@ -110,7 +110,7 @@ JSON"与"直接读两个选项 token 上的 logits"做对照</p></li>
 </tbody>
 </table></div>
 <p><img src="figures/fig-03.png" alt="fig-03" /></p>
-<p>结合官方的数字来看，在这一范式下：<strong>决策的边际成本被压到了可以"滥用"的水平
+<p>结合官方的数字来看，在这一范式下：<strong>决策的边际成本被压到了可以“滥用”的水平
 —— 而Jev的命名也正来源于此。</strong></p>
 <blockquote>
 <ul>
@@ -127,13 +127,13 @@ id="212协议可靠性解析与顺序敏感性">2.1.2、协议可靠性：解析
 <blockquote>
 <p>核心：文本解析是脆弱协议</p>
 </blockquote>
-<p>生成式决策把"决策"编码在自然语言里，调用方必须事后解析。</p>
+<p>生成式决策把“决策”编码在自然语言里，调用方必须事后解析。</p>
 <ul>
 <li><p>解析协议隐式依赖措辞、标点、模板，任何一个环节变化都可能让工作流静默断裂；</p></li>
 <li><p>更隐蔽的是<strong>选项顺序与措辞敏感</strong>：开源生态的实证（von
 的选项隔离架构、Jev 与多个开源模型在选项乱序下的翻转率差异，详见 后续的
 失败模式
-讨论）显示，生成式模型对"哪个选项排在前面""选项叫什么名字"高度敏感，而
+讨论）显示，生成式模型对“哪个选项排在前面”“选项叫什么名字”高度敏感，而
 Jev
 式直接决策模型至少将这一点转化为可测量、可攻击、可防御的显式问题；</p></li>
 </ul>
@@ -144,7 +144,7 @@ id="213概率可信度语言化置信与校准">2.1.3、概率可信度：语言
 <p>核心：置信度不是校准</p>
 </blockquote>
 <p>LLM
-的文本回答可以附带一句"我很确定"，但这句话不是概率【甚至可以输出口头概率，但它依然是不准确的】。</p>
+的文本回答可以附带一句“我很确定”，但这句话不是概率【甚至可以输出口头概率，但它依然是不准确的】。</p>
 <p>而概率校准（calibration）则要求：给 0.2 概率的事件，长期看恰好约 20%
 发生。生成式模型的 verbalized confidence 与其真实正确率之间的鸿沟，是
 2022 年以来大量实证研究的主题，如 Kadavath 等首次系统测量了 P(True)
@@ -164,7 +164,7 @@ id="213概率可信度语言化置信与校准">2.1.3、概率可信度：语言
 <ul>
 <li><p><strong>声明式问题</strong>（primitive）：Choice/Score/Noul
 三种原语，选项由调用方给出，模型不自由发挥；</p></li>
-<li><p><strong>概率输出</strong>：对每个选项给概率，且公开承诺<strong>"和为一（归一化）"与按单个问题选项基数限制（K≤255）的两阶段打分【即对于超出基数限制的选项拆成两步，见</strong><a
+<li><p><strong>概率输出</strong>：对每个选项给概率，且公开承诺<strong>“和为一（归一化）”与按单个问题选项基数限制（K≤255）的两阶段打分【即对于超出基数限制的选项拆成两步，见</strong><a
 href="https://docs.typesafe.ai/primitives/choice.md">https://docs.typesafe.ai/primitives/choice.md</a><strong>】</strong>；</p>
 <ul>
 <li><p><strong>阶段 1：打分粗筛</strong>：用 Score / Noul
@@ -174,8 +174,8 @@ href="https://docs.typesafe.ai/primitives/choice.md">https://docs.typesafe.ai/pr
 Choice 原语，输出最终选择、概率分布、置信度</p></li>
 </ul></li>
 <li><p><strong>并行独立评估</strong>：同一 state
-上的多个问题并行求值，"adding more questions does not create
-context-rot"【官方，docs.typesafe.ai】，这是对生成式模型"上下文污染"问题的结构性解决应对；</p></li>
+上的多个问题并行求值，“adding more questions does not create
+context-rot”【官方，docs.typesafe.ai】，这是对生成式模型“上下文污染”问题的结构性解决应对；</p></li>
 <li><p><strong>训练目标与生成解耦</strong>：官方路线是
 RLCD（Reinforcement Learning for Calibrated
 Decisions，校准决策强化学习）——训练模型返回决策与校准概率，而非生成文本；</p></li>
@@ -341,7 +341,7 @@ string / object / array等【Jev 官方】</td>
 <td>对单一命题做 yes/no 判断，返回“yes”的概率</td>
 <td><code>noul</code>（0=no、1=yes 的概率）</td>
 <td>二值，无独立 confidence 字段</td>
-<td>命名一说源自 "Bernoulli distribution" 的缩写【转引见第三方插件
+<td>命名一说源自 “Bernoulli distribution” 的缩写【转引见第三方插件
 github.com/simonw/llm-typesafe ，官方文档未见词源说明】；<br>是 Score
 量表压到 2 档时的特例，但 API 形态独立</td>
 </tr>
@@ -547,15 +547,15 @@ RL，严格适当性）；<br>-
 </tr>
 </tbody>
 </table></div>
-<p>需要注意，上述提到的校准度量（ECE/Brier/温度缩放）回答的是"报告概率 p
+<p>需要注意，上述提到的校准度量（ECE/Brier/温度缩放）回答的是“报告概率 p
 的预测是否长期以比例 p
-正确"——即模型对<strong>同一答案</strong>置信得准不准。与早期 Kuhn
+正确”——即模型对<strong>同一答案</strong>置信得准不准。与早期 Kuhn
 等（2023，2302.09664）提出的<strong>语义不确定性不同，</strong>其主要关注另一类问题：当多个回答只是同一答案的不同措辞/同义改写时，模型是否把它们当成了互斥的不同选项、从而稀释概率！</p>
 <blockquote>
-<p>其做法是先用句向量把同义回答聚类、在簇内聚合证据，再区分"模型拿不准该选哪一个真实答案"（epistemic，可随数据改善）与"答案本身措辞不一、没有唯一真值"（linguistic
+<p>其做法是先用句向量把同义回答聚类、在簇内聚合证据，再区分“模型拿不准该选哪一个真实答案”（epistemic，可随数据改善）与“答案本身措辞不一、没有唯一真值”（linguistic
 不确定性）之间的差异。</p>
 </blockquote>
-<p>这里实际涉及到了类型决策模型TDM本身的特征：其定位为对调用方<strong>枚举声明</strong>的选项集读出概率，恰好就把"选项是否互斥/同义"的责任前置给了调用方！【</p>
+<p>这里实际涉及到了类型决策模型TDM本身的特征：其定位为对调用方<strong>枚举声明</strong>的选项集读出概率，恰好就把“选项是否互斥/同义”的责任前置给了调用方！【</p>
 <blockquote>
 <p>这个实践当中需要注意：若声明的选项之间存在语义重叠或可互相改写，ECE
 再小也会把语言学不确定性误算成决策不确定性！</p>

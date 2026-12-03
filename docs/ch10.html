@@ -324,8 +324,8 @@ id="1022共识二校准能力并非天然具备需显式训练或后处理">10.2
 <p>“零样本读出/开箱即用”
 得到的是给定选项下的条件分数，而非经过校准的置信度，这一点已得到范式提出方与多项独立研究的共同确认。</p>
 <ul>
-<li><p><strong>SemIf 明示返回概率"conditional on the supplied
-options"，须在将做决策的负载上自行校准验证。</strong></p></li>
+<li><p><strong>SemIf 明示返回概率“conditional on the supplied
+options”，须在将做决策的负载上自行校准验证。</strong></p></li>
 <li><p>零样本读出的未校准特性在小基座上表现尤为明显：Qwen3-0.6B
 模型零样本下 JevBench 准确率仅 56.7%，ECE 高达
 0.278，初始交叉熵甚至高于均匀随机水平【<strong>arXiv:2610.02076</strong>】。</p></li>
@@ -337,7 +337,7 @@ ECE 指标</strong>【多项目共识】。</p></li>
 epoch，in-distribution dev loss 从 0.65 单调降到 0.002，JevBench 却从
 81.4 掉到 76.2，且 ECE 从 0.057 升到 0.116（错误答案平均置信
 0.60→0.73）——in-domain 拟合越好、OOD 校准越差；</strong></p>
-<p><strong>这证明"判别训练"与"校准"是两个目标，不能靠把前者拟合得更狠来顺带拿到后者；</strong></p>
+<p><strong>这证明“判别训练”与“校准”是两个目标，不能靠把前者拟合得更狠来顺带拿到后者；</strong></p>
 </blockquote></li>
 </ul>
 <hr />
@@ -426,8 +426,8 @@ argmax，判别力本身的缺陷无药可救</strong></p>
 分位线。<strong>因此校准指标必须按数据子集分别报告，混合单一分数会掩盖关键失效模式。</strong></p>
 <blockquote>
 <p><strong>即 pooled
-校准可能掩盖每个子任务上的欠校准——这与温度缩放"全局一个 T
-对异构负载不够"是同一个教训在评测侧的镜像：校准数字必须按数据子集分别报告，混合成单一分数会掩盖致命模式。</strong></p>
+校准可能掩盖每个子任务上的欠校准——这与温度缩放“全局一个 T
+对异构负载不够”是同一个教训在评测侧的镜像：校准数字必须按数据子集分别报告，混合成单一分数会掩盖致命模式。</strong></p>
 </blockquote></li>
 </ul>
 <p>温度缩放的本质局限是仅调整分布形状、不改变最优选项排序，因此无法修复判别力本身的缺陷，只能在判别能力范围内优化概率数值的准确性。</p>
@@ -517,8 +517,8 @@ id="1031争议一零训练读出是否-足够可用">10.3.1、争议一：零训
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>立场：零训练"够用"</th>
-<th>立场：零训练"不够用"</th>
+<th>立场：零训练“够用”</th>
+<th>立场：零训练“不够用”</th>
 </tr>
 </thead>
 <tbody>
@@ -526,9 +526,9 @@ id="1031争议一零训练读出是否-足够可用">10.3.1、争议一：零训
 <td>冻结 4B 开箱 81.4% JevBench、ECE
 0.057，与同基座微调打平【arXiv:2610.02076】；<br> SemIf
 同负载自报平衡准确率 0.813【github.com/TheoLeeCJ/SemIf-OpenJev】</td>
-<td>SemIf 自己声明概率"conditional on the supplied
-options"、须在负载上自行校准，旧版逐字写作 "uncalibrated as decision
-confidence"<br> 【github.com/TheoLeeCJ/SemIf-OpenJev】</td>
+<td>SemIf 自己声明概率“conditional on the supplied
+options”、须在负载上自行校准，旧版逐字写作 “uncalibrated as decision
+confidence”<br> 【github.com/TheoLeeCJ/SemIf-OpenJev】</td>
 </tr>
 <tr>
 <td>微调在强基座（4B）上全参无净收益（76.2–80.5 vs 开箱 81.4），只有
@@ -566,8 +566,8 @@ LoRA + 紧 KL anchor 能 +2.6<br> 【arXiv:2610.02076】</td>
 提示的联合属性”</strong> 的共识是一致的；</p></li>
 <li><p>强化学习收窄采样分布而非扩展能力上限的机制<strong>【来自GRPO原文】</strong>，为该现象提供了潜在解释：分布内分布收窄使置信度更集中于正确答案，分布外则因能力未提升而过度自信。</p>
 <blockquote>
-<p>GRPO 原文给出的机制解释是 RL"收窄分布（Maj@K 升、Pass@K
-不动）而非增强能力"【论文 2402.03300
+<p>GRPO 原文给出的机制解释是 RL“收窄分布（Maj@K 升、Pass@K
+不动）而非增强能力”【论文 2402.03300
 Fig.7】，一定程度上为这个争议提供了机制注解：</p>
 <p><img src="figures/fig-46.png" alt="fig-46" /></p>
 </blockquote></li>
@@ -586,9 +586,9 @@ JevBench 的可比性</h3>
 <ul>
 <li><p>github.com/abhishek085/open-spark-jev 与 arXiv:2609.37647
 的方法论批评</p></li>
-<li><p>SemIf 零训练 = 官方 JevBench 98%（73.1/74.4）"在 SemIf 当前
+<li><p>SemIf 零训练 = 官方 JevBench 98%（73.1/74.4）“在 SemIf 当前
 README 中<strong>并不存在</strong>——它是第三方评测板 thejevai 的
-mrjev（未纳入本报告精读池）的转引结果，非项目自测；</p></li>
+mrjev（未纳入本报告精读池）的转引结果，非项目自测”；</p></li>
 <li><p>arXiv:2610.02076 的未来工作部分，社区模型在 JevBench 密封 308
 条上普遍只有 28–38%，与公开档 80%+ 形成断层，提示 held-out
 协议本身需要改进</p></li>
@@ -616,8 +616,8 @@ github.com/ZimmyGao/openjev-rlcd 自述</p>
 “独立实现，不对官方内部训练算法做断言”，将 “复现 RLCD” 降级为
 “基于公开数学内核的工作版实现”，本质是对争议的回避而非解决。</p>
 <blockquote>
-<p>证据：OpenJev-RLCD 明确声明"独立实现，不对 Jev
-内部训练算法做任何断言"</p>
+<p>证据：OpenJev-RLCD 明确声明“独立实现，不对 Jev
+内部训练算法做任何断言”</p>
 </blockquote></li>
 </ul>
 <p><strong>不做裁决定论</strong>：官方 RLCD
@@ -633,8 +633,8 @@ id="1035争议五是否需要专门的-决策原生架构">10.3.5、争议五：
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>立场：零训练读出派（"读出协议已够"）</th>
-<th>立场：decision-native 派（"架构要原生设计"）</th>
+<th>立场：零训练读出派（“读出协议已够”）</th>
+<th>立场：decision-native 派（“架构要原生设计”）</th>
 </tr>
 </thead>
 <tbody>

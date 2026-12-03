@@ -54,7 +54,7 @@ window.MathJax = {
 <blockquote>
 <p>定位：这部分主要是对Jev背后涉及的数学机制进行基础铺垫 ——</p>
 <ul>
-<li><p>校准概率"在数学上是什么？</p></li>
+<li><p>校准概率“在数学上是什么？</p></li>
 <li><p>训练它们的关键机制（评分规则 RL）为什么成立？</p></li>
 <li><p>朴素方案为什么失败？</p></li>
 <li><p>后处理校准能做到什么、做不到什么？</p></li>
@@ -87,10 +87,10 @@ class="math inline">\(\mathrm{conf}(B_b)\)</span>
 class="math inline">\(\mathrm{acc}(B_b)\)</span>
 为桶内经验准确率；</p></li>
 <li><p>ECE=0 是理想校准 ——
-它惩罚的是"置信度与正确率的系统性偏差"，<strong>与准确率正交；</strong>也就是一个
+它惩罚的是”置信度与正确率的系统性偏差“，<strong>与准确率正交；</strong>也就是一个
 95% 准确率但全部报 0.6 置信度的模型可以有很高的 ECE；</p></li>
 <li><p><strong>简单来讲：ECE
-度量"准不准"，但它不惩罚"该自信时不自信"</strong>——
+度量”准不准“，但它不惩罚”该自信时不自信“</strong>——
 要把准确率与校准压进同一个可优化的标量里，用的是 Brier 分数。</p></li>
 </ul></li>
 <li><p><strong>Brier 得分</strong>：在二元情况下，q
@@ -105,7 +105,7 @@ class="math inline">\(\mathrm{BS}=\sum_{k=1}^{K}(q_k-y_k)^2\)</span></p>
 one-hot 真实结果；</p></li>
 <li><p>实际操作当中，对BS分数的最小化，即等价于对负BS分数进行最大化，可以转化为我们的最大化目标函数；</p></li>
 <li><p><strong>实际意义上来讲：Brier
-会同时惩罚"答错"与"过度自信"</strong>：</p></li>
+会同时惩罚”答错“与”过度自信“</strong>：</p></li>
 </ul>
 <blockquote>
 <p>报 0.9 答对得 <span
@@ -136,7 +136,7 @@ p}\,\mathrm{BS}(q,y)=\underbrace{(q-p)^2}_{\text{校准偏差}}+\underbrace{p(1-
 </ul>
 <hr />
 <h2
-id="32严格适当评分规则为什么报真实概率是最优策略">3.2、严格适当评分规则：为什么"报真实概率"是最优策略</h2>
+id="32严格适当评分规则为什么报真实概率是最优策略">3.2、严格适当评分规则：为什么”报真实概率“是最优策略</h2>
 <p><strong>定义</strong>：一个评分规则 <span
 class="math inline">\(S(q,c)\)</span> 是严格适当（strictly
 proper）的，当且仅当在真实条件概率 (<span
@@ -149,7 +149,7 @@ class="math inline">\(q=p_y\)</span>) 使期望评分最优：</p>
 <ul>
 <li><p>如果模型的真实置信是 p，那么无论它怎么在 q≠p
 处夸大或压低，期望得分都严格更低；</p></li>
-<li><p>这就把"如实报告概率"变成一个最优策略，而不是靠额外约束去要求；</p></li>
+<li><p>这就把”如实报告概率“变成一个最优策略，而不是靠额外约束去要求；</p></li>
 <li><p>其数学依据可以追溯至 Brier（1950）与 Gneiting &amp;
 Raftery（2007）的严格适当评分规则理论，这里不在展开，如下所示就是<strong>恰当评分规则（proper
 scoring rule）+ Bregman 散度 + 凸共轭 / 熵的</strong>经典框架：</p></li>
@@ -255,7 +255,7 @@ class="math inline">\(S(p,0)\)</span></td>
 </tbody>
 </table></div>
 <ul>
-<li>严格适当性的意义在于：<strong>如果模型以"最小化期望评分"为目标训练，它的唯一不动点就是报真实概率——校准不是正则项，而是目标函数本身的性质
+<li>严格适当性的意义在于：<strong>如果模型以”最小化期望评分“为目标训练，它的唯一不动点就是报真实概率——校准不是正则项，而是目标函数本身的性质
 —— 也就是说，把校准写进目标函数！</strong></li>
 </ul>
 <p><img src="figures/fig-08.png" alt="fig-08" /></p>
@@ -266,7 +266,7 @@ class="math inline">\(S(p,0)\)</span></td>
 <p><span
 class="math inline">\(R_{\mathrm{RLCR}}=\mathbb{1}[\text{correct}]-\lambda\,S(q,c),\qquad
 S(q,c)=(q-c)^2\)</span></p></li>
-<li><p>其中第一项保留"答对"激励（就是普通 RLVR），第二项是则是二元 Brier
+<li><p>其中第一项保留”答对“激励（就是普通 RLVR），第二项是则是二元 Brier
 惩罚；</p></li>
 <li><p><strong>定理 1（双目标同时最优）</strong>：在 <span
 class="math inline">\(Bernoulli(p_y)\)</span>
@@ -343,7 +343,7 @@ ECE
 <p>注意：“0/1奖励RL会恶化校准”不能一概而论，仅在域外平均上成立。</p>
 </blockquote>
 <ul>
-<li><p>【评分规则/奖励层面】<strong>评分规则必须"有界"——log score 会诱发
+<li><p>【评分规则/奖励层面】<strong>评分规则必须”有界“——log score 会诱发
 reward hacking</strong></p>
 <ul>
 <li><p>对数评分（log
@@ -359,10 +359,10 @@ hacking），<strong>模型倾向故意答错、报0置信度；</strong></p></l
 未校准（语言化置信度 ≠ 概率）</strong></p>
 <ul>
 <li><p>口头置信度是另一种朴素方案，但 Kadavath
-等（Anthropic，2022）系统测量了"模型嘴上说的确信度"与真实校准的差距：<strong>通过提示语（"True/False"）读出的
+等（Anthropic，2022）系统测量了”模型嘴上说的确信度“与真实校准的差距：<strong>通过提示语（”True/False“）读出的
 P(True) 明显优于自由文本置信度，但依然不是校准概率；</strong></p></li>
-<li><p>实际这也是上述讨论的<strong>生成式决策"的第三层浪费的机制根源 ——
-也是 TDM "把概率当一等的输出结构"的核心动机；</strong></p></li>
+<li><p>实际这也是上述讨论的<strong>生成式决策”的第三层浪费的机制根源 ——
+也是 TDM “把概率当一等的输出结构”的核心动机；</strong></p></li>
 </ul></li>
 </ul>
 <hr />
@@ -380,7 +380,7 @@ Them》】通过实证进一步说明了“朴素读出为何不够”，如下�
 <strong>域内拟合提升越好，分布外（OOD）校准会越差</strong></p>
 <blockquote>
 <ul>
-<li><p>训练数据的<strong>任务格式多样性</strong>与<strong>输入长度分布对齐</strong>至关重要；</p></li>
+<li><p>训练数据的<strong>任务格式多样性</strong>与<strong>输入长度分布对齐</strong>，决定结论能否迁移；</p></li>
 <li><p>仅堆砌短文本推理数据会损害长上下文决策能力；</p></li>
 </ul>
 </blockquote></li>
@@ -389,7 +389,7 @@ Them》】通过实证进一步说明了“朴素读出为何不够”，如下�
 <hr />
 <h2
 id="34后处理校准温度缩放与实测效果">3.4、后处理校准：温度缩放与实测效果</h2>
-<p>另一个关键认识或教训是：<strong>"判别训练"与"校准"是两个不同的目标</strong></p>
+<p>另一个关键认识或教训是：<strong>“判别训练”与“校准”是两个不同的目标</strong></p>
 <ul>
 <li><p>把前者拟合得更狠不会顺带拿到后者；<strong>小基座甚至需要先补判别力，再谈校准</strong>；</p></li>
 <li><p>温度缩放是成本最低的后处理补救——把 logits 除以 T 再 softmax，通常
@@ -454,14 +454,14 @@ argmax，因此救不了判别力本身的缺陷；</p></li>
 <hr />
 <h2 id="35校准的语义边界">3.5、校准的语义边界</h2>
 <ul>
-<li><p><strong>校准是组率（统计样本上的结果），不是单例保证</strong>：官方明示"these
+<li><p><strong>校准是组率（统计样本上的结果），不是单例保证</strong>：官方明示“these
 rates describe groups of predictions, not a guarantee about any single
-answer"，也就是单个决策的 0.6 概率既不保证对也不保证错；</p></li>
-<li><p><strong>概率是条件的</strong>：SemIf 明示返回概率"conditional on
-the supplied options"，须在使用负载上自行校准验证 ——
+answer”，也就是单个决策的 0.6 概率既不保证对也不保证错；</p></li>
+<li><p><strong>概率是条件的</strong>：SemIf 明示返回概率“conditional on
+the supplied options”，须在使用负载上自行校准验证 ——
 同一问题换选项措辞，概率含义也会随之变化（选项敏感性问题见后续讨论）；</p></li>
 <li><p>评分规则 RL
-是"校准训练"的机制核心：RLCD（官方）、RLCR（学术）、Laya/OpenJev-RLCD（开源）等均基于同一数学内核实现，它们的差异仅在奖励组成、数据组织与公开程度，更具体的内容会在后续训练方法与数据部分讨论。</p></li>
+是“校准训练”的机制核心：RLCD（官方）、RLCR（学术）、Laya/OpenJev-RLCD（开源）等均基于同一数学内核实现，它们的差异仅在奖励组成、数据组织与公开程度，更具体的内容会在后续训练方法与数据部分讨论。</p></li>
 </ul>
 <hr />
 <p><a id="ch04"></a></p>

@@ -157,7 +157,7 @@ stars）是同名独立小横评；</p>
 背书，是包含数据集、冻结评分代码、历史快照与实时榜单的完整工程体系。</p>
 <p>JevBench 无对应 arXiv 论文，纯工程基准，被生态内多数项目以 adapter
 方式对接，是引用最广的通用基准。其比较好的方面包括：题目冻结并哈希、修订日志明确标注
-"冻结后题目与答案永不更改"、v1.2.3 公开修正三处 cost
+“冻结后题目与答案永不更改”、v1.2.3 公开修正三处 cost
 计算错误且强调不改排名。</p>
 <p>下面进行详细介绍。</p>
 <p><strong>评分规则（v1.3.0 起）</strong>：总分 JevBench Score =
@@ -393,7 +393,7 @@ Fulfulde 仅 37.4%；</p></li>
 94.3% vs 其他科目 91.3%），与两个对照模型方向相反</strong></p>
 <ul>
 <li><p>作者通过选项旋转与撤题两轮探针排除了浅层记忆，但明确承认无法区分
-"训练见过真题" 与 "真能单步解题"；</p></li>
+“训练见过真题” 与 “真能单步解题”；</p></li>
 <li><p>建议对老牌英文基准结果保持警惕
 ——因为存在训练记忆的问题；</p></li>
 </ul>
@@ -435,7 +435,7 @@ median per-benchmark ECE 可高达 0.168，聚合数字掩盖了基线率错配 
 <tr>
 <td>准确率 Acc</td>
 <td>argmax 选对比例</td>
-<td>只评 "选谁"，对概率数值不敏感；<br>饱和测试上的打平无信息量</td>
+<td>只评 “选谁”，对概率数值不敏感；<br>饱和测试上的打平无信息量</td>
 </tr>
 <tr>
 <td>ECE（15 等宽 bin）</td>
@@ -467,7 +467,7 @@ median per-benchmark ECE 可高达 0.168，聚合数字掩盖了基线率错配 
 <hr />
 <h3
 id="722sys1cal-v1逐点概率真值与第三真值修复">7.2.2、Sys1Cal-v1：逐点概率真值与第三真值修复</h3>
-<p>论文 2609.35342《Jev thinks "I don't know", but doesn't say it:
+<p>论文 2609.35342《Jev thinks “I don't know”, but doesn't say it:
 Introducing Sys1Cal-v1 Dataset for Probability
 Calibration》指出了当前的评测盲区：现有基准仅测 top-label 置信校准，不测
 P (A) 数值本身的正确性，因为只有 realized label 而无逐点真值分布。</p>
@@ -938,11 +938,11 @@ C1/C2</td>
 <h2 id="73概率一致性与公理评测">7.3、概率一致性与公理评测</h2>
 <p>校准是跨样本的平均性质：报 p 的事件长期以 p 频率发生。但它不要求同一
 case 上逻辑相关问题逐项自洽。违反概率公理的模型在 pipeline 中表现为
-"动作取决于提问措辞"。</p>
+“动作取决于提问措辞”。</p>
 <blockquote>
-<p><strong>一个模型可以给"claim is supported" 0.7、同时给"claim is not
-supported" 0.6，这违反 Kolmogorov 补事件公理，在 pipeline
-里表现为"动作取决于正面还是负面措辞"！</strong></p>
+<p><strong>一个模型可以给“claim is supported” 0.7、同时给“claim is not
+supported” 0.6，这违反 Kolmogorov 补事件公理，在 pipeline
+里表现为“动作取决于正面还是负面措辞”！</strong></p>
 </blockquote>
 <p>这对应了我们的一个RQ：<strong>决策模型的概率是否满足一致性/公理。</strong>相关证据主要由如下独立评测构成。</p>
 <h3 id="731否定--划分公理arxiv260933209">7.3.1、否定 /
@@ -1050,8 +1050,8 @@ consistency</strong></td>
 id="732层级相干性arxiv260933971">7.3.2、层级相干性（arXiv:2609.33971）</h3>
 <p>论文2609.33971《Do System One Decisions Add Up? A Study of
 Probabilistic
-Coherence》测试了另一类相干性：同一决策先分粗类再选细类，是否满足"粗类概率
-= 其细类概率之和"；</p>
+Coherence》测试了另一类相干性：同一决策先分粗类再选细类，是否满足“粗类概率
+= 其细类概率之和”；</p>
 <ul>
 <li><p>本质是把前面 7 个恒等式里的“划分可加性（Partition
 additivity）”放到真实的两级分类任务中做落地验证；</p></li>
@@ -1129,7 +1129,7 @@ P（细类｜粗类），再算最终准确率；</td>
 id="733概率契约与跨接口决策后果arxiv260937470">7.3.3、概率契约与跨接口决策后果（arXiv:2609.37470）</h3>
 <p>论文 2609.37470《Probability Contracts: Accuracy, Coherence, and
 Decisions Across LLM
-Interfaces》把评测推到"有精确后验真值"的受控有限世界 ——
+Interfaces》把评测推到“有精确后验真值”的受控有限世界 ——
 构造了一套“真实后验概率完全已知”的受控环境，同时度量三个经常被混淆的目标：<strong>数值精度
 accuracy（离真后验多近）、内部一致性
 coherence（跨等价表示是否自洽）、最终决策价值 decision
@@ -1178,7 +1178,7 @@ value（按它动作损失多少）</strong>，把 “违反公理” 从抽象�
 差异巨大”的结论完全呼应。</strong></p></li>
 </ul></li>
 <li><p><strong>精度序与一致性序可反转</strong>：一致性残差只暴露
-"可证部分错误"，共享错误须有真值才能发现</p>
+“可证部分错误”，共享错误须有真值才能发现</p>
 <ul>
 <li><p>两个指标：一致性残差、TV距离</p></li>
 <li><p>反直觉现象：</p></li>
@@ -1363,7 +1363,7 @@ Jev 0.85pp、ECE 降 67%、延迟低约 20×；<br>医学域超 Jev 3.36pp，法
 1/4<br>&gt; <br>&gt;</td>
 <td><strong>step acc 不预测闭环成功率</strong>：step acc 同为 67.8%
 的三个模型，闭环成功率 26.5% / 17.4% / 5.7%；<br>≤4B 小 System-1
-闭环成功率 ≤3.1%；<br><strong>直接证伪 "小 System-1 可直接做 agent 动作"
+闭环成功率 ≤3.1%；<br><strong>直接证伪 “小 System-1 可直接做 agent 动作”
 的设想</strong></td>
 <td>单实验室产出，待第三方复现</td>
 </tr>
@@ -1519,7 +1519,7 @@ test；<br>温度只在校准集拟合；</td>
 </tr>
 <tr>
 <td>7</td>
-<td>区分 "与教师一致" 与 "真实正确"</td>
+<td>区分 “与教师一致” 与 “真实正确”</td>
 <td>蒸馏基准上限由教师决定</td>
 </tr>
 <tr>
@@ -1559,11 +1559,11 @@ test；<br>温度只在校准集拟合；</td>
 <li><p>官方的性能主张（70–500ms、$0.042/MTok、193.6x/444.6x）为官方自报，其中倍率为官方标注上界，并未独立实测；</p></li>
 <li><p><strong>第三方复现的差异</strong>：</p>
 <ul>
-<li><p>Bonn 测出的 Choice ECE 0.028 与官方 "校准概率"
+<li><p>Bonn 测出的 Choice ECE 0.028 与官方 “校准概率”
 主张方向一致，是少有的独立正面证据；</p></li>
 <li><p>但同时发现 <strong>MMLU 反常、多标签过预测、AGB-DE 弱项、rubric
 打分被 Qwen 追平等</strong>不在官方说法中的结论；</p></li>
-<li><p>TDM 审计进一步发现难任务上 Jev 反而落后，<strong>"打平"
+<li><p>TDM 审计进一步发现难任务上 Jev 反而落后，<strong>“打平”
 多发生在饱和测试上</strong>；</p></li>
 </ul></li>
 </ul>

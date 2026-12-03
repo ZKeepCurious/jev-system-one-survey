@@ -44,19 +44,19 @@
 
 ## 1.2、核心结论
 
-那么什么是Jev模型？就技术范式上来讲，Jev 不是一个新的生成模型类别，而是一层"决策读出层"：
+那么什么是Jev模型？就技术范式上来讲，Jev 不是一个新的生成模型类别，而是一层“决策读出层”：
 
 - 对调用方声明的选项集合，用单次前向直接读出带类型的概率分布、不生成决策文本；
 
-> 直观理解：<strong>不"回答"问题，对用户声明/指定的选项集合，它只返回每个选项的概率！</strong>
+> 直观理解：<strong>不“回答”问题，对用户声明/指定的选项集合，它只返回每个选项的概率！</strong>
 > 
 > 
 
-<strong>它的技术内核是把"校准"写进目标的严格适当评分规则，而冻结的通用 LLM 经读出协议即可达到同型能力。以下是五条核心技术判断，可以将这类技术范式的边界画得更清楚：</strong>
+<strong>它的技术内核是把“校准”写进目标的严格适当评分规则，而冻结的通用 LLM 经读出协议即可达到同型能力。以下是五条核心技术判断，可以将这类技术范式的边界画得更清楚：</strong>
 
 1. 范式实质是读出层的改变（带校准的类型概率）与创新而非新的模型：
 
-  - "是否采用决策模型范式"与"是否采用 Jev 商业产品"是两个独立决策，前者有大量公开证据，后者只是商业选型；
+  - “是否采用决策模型范式”与“是否采用 Jev 商业产品”是两个独立决策，前者有大量公开证据，后者只是商业选型；
 
   - 目前在技术复现上，基本可以确定“<strong>开源模型可在零训练下追平效果、微调后可以进一步超越闭源 Jev</strong>”；
 
@@ -68,7 +68,7 @@
 
 ![fig-01](figures/fig-01.png)
 
-  - 【Inner Jev/Jeff，2610.17205，Harvard】给出了"无需 Jev 专用架构与 RLCD"的极简实证——把现成开源指令模型（Gemma 4 31B）的答案字母 logit 直接读出当决策概率，零样本即可逼近 Jev（79.6 vs 80.1）；再花约 5 个 GPU-小时做一轮 rank-32 LoRA 微调（400 步，不用 RL、不用 reward model），分数到 84.4、反超 Jev 4.3±2.5 —— 论文消融进一步显式其微调增益几乎全来自 LoRA 让主干学会读判断，decision head 本身近乎多余；
+  - 【Inner Jev/Jeff，2610.17205，Harvard】给出了“无需 Jev 专用架构与 RLCD”的极简实证——把现成开源指令模型（Gemma 4 31B）的答案字母 logit 直接读出当决策概率，零样本即可逼近 Jev（79.6 vs 80.1）；再花约 5 个 GPU-小时做一轮 rank-32 LoRA 微调（400 步，不用 RL、不用 reward model），分数到 84.4、反超 Jev 4.3±2.5 —— 论文消融进一步显式其微调增益几乎全来自 LoRA 让主干学会读判断，decision head 本身近乎多余；
 
   - 信息：
 
@@ -78,7 +78,7 @@
 
 ![fig-02](figures/fig-02.png)
 
-> 这个工作进一步削弱了<strong>"专用架构+RLCD 构成壁垒"的隐含预期：</strong>
+> 这个工作进一步削弱了<strong>“专用架构+RLCD 构成壁垒”的隐含预期：</strong>
 > 
 > - 决策读出作为范式是低成本、可复现的，Jev 的价值转向开箱即用与接口契约、而非训练配方不可替代；
 > 
@@ -119,11 +119,11 @@
 
 3. 置信度/概率校准是决策模型范式的主要核心优势，但也是最需要本地验证的性质：
 
-  - 它本身是"模型 × 分布 × prompt × 版本"的联合性质，ECE 合格不等于概率可逐点消费；
+  - 它本身是“模型 × 分布 × prompt × 版本”的联合性质，ECE 合格不等于概率可逐点消费；
 
   - 存在过度自信的风险在尾部极端分布（如System1-Arena 实验评估中，Gemma-4（31B） 在 87% 的题目给出了 ≥0.999 的概率），也就是说整体ECE校准合格的模型依然可能在尾部极端过度自信；
 
-  - 同时System1-Arena也证实了—— "拿通用指令模型原始 logit 当概率"的典型后果就是校准概率（Brier分数）会很差（即便精准指标高），这主要是因为通用模型并未经评分式校准训练，logits 会被压成尖锐分布 —— <strong>只有经评分训练的决策头才自带校准，裸读出/小模型的极端置信必须上线前在自有负载上重新校准</strong>；
+  - 同时System1-Arena也证实了—— “拿通用指令模型原始 logit 当概率”的典型后果就是校准概率（Brier分数）会很差（即便精准指标高），这主要是因为通用模型并未经评分式校准训练，logits 会被压成尖锐分布 —— <strong>只有经评分训练的决策头才自带校准，裸读出/小模型的极端置信必须上线前在自有负载上重新校准</strong>；
 
 4. 实践中级联路线是当前研究与实践证据下的主流落地形态：
 
@@ -139,7 +139,7 @@
 
   - 已公开的生产场景无一把最终决定权单独交给决策模型【见2609.29769】；
 
-5. 就生产系统安全来讲，安全面已经从"输入侧"扩展到"程序消费侧"：
+5. 就生产系统安全来讲，安全面已经从“输入侧”扩展到“程序消费侧”：
 
   - 【输入侧目前是最薄弱的安全面】目前证据表明：
 
@@ -163,7 +163,7 @@
 
   - 【2610.18612】表明，通过决策劫持， 在 228 个常用的真实 Jev 应用和 2273 个测试用例中，81.5% 的用例都出现了决策翻转，其中 98.6% 的决策翻转会导致潜在的下游安全影响；
 
-  - 也就是说攻击者根本不必让标签翻转，只需要影响数值即可 —— 威胁面从"文本侧接口"扩展到"程序消费数值阈值口"；
+  - 也就是说攻击者根本不必让标签翻转，只需要影响数值即可 —— 威胁面从“文本侧接口”扩展到“程序消费数值阈值口”；
 
 ---
 
@@ -252,7 +252,7 @@
 <a id="ch02"></a>
 # 2、问题定义与基本概念
 
-## 2.1、为什么"生成"是决策的错误抽象
+## 2.1、为什么“生成”是决策的错误抽象
 
 > 核心观点：<strong>将决策视作文本生成问题，是一种昂贵的、不可靠的、且不可信的错误抽象！</strong>
 > 
@@ -262,7 +262,7 @@
 
 - <strong>在同一个端点上并行评估任意多个问题，端到端延迟 70–500ms，输入按 42 美元/10 亿 token 计费、输出免费【</strong><https://docs.typesafe.ai/models.md><strong>，2026-1005】；</strong>
 
-- <strong>与同期前沿 LLM 相比，"40x–200x faster for the same levels of frontier intelligence"；并且在其工作流评测中宣称 193.6x faster、444.6x cheaper【</strong><https://typesafe.ai/blog><strong>，2026-09-15 发布】；</strong>
+- <strong>与同期前沿 LLM 相比，“40x–200x faster for the same levels of frontier intelligence”；并且在其工作流评测中宣称 193.6x faster、444.6x cheaper【</strong><https://typesafe.ai/blog><strong>，2026-09-15 发布】；</strong>
 
 这里的核心在于 —— 将文本生成从决策链当中彻底移除，直接生成决策所需的判断数值！
 
@@ -278,7 +278,7 @@
 
 开源方案，零训练路线的 SemIf 【github.com/TheoLeeCJ/SemIf-OpenJev】给出了一个干净的同模型对照：
 
-- 在同一冻结模型（Qwen3.5-4B）、同一 GPU（RTX 3090）、同一组二值判断任务上，把"让模型生成一句带答案的 JSON"与"直接读两个选项 token 上的 logits"做对照
+- 在同一冻结模型（Qwen3.5-4B）、同一 GPU（RTX 3090）、同一组二值判断任务上，把“让模型生成一句带答案的 JSON”与“直接读两个选项 token 上的 logits”做对照
 
 - 读出路径耗时 1.023 秒（产出 0 个 token），生成路径耗时 5.332 秒（产出 111 个 token），前者快约 <strong>5.21×【尽管生成路径的首 token 只要 0.489s】；</strong>
 
@@ -289,7 +289,7 @@
 
 ![fig-03](figures/fig-03.png)
 
-结合官方的数字来看，在这一范式下：<strong>决策的边际成本被压到了可以"滥用"的水平 —— 而Jev的命名也正来源于此。</strong>
+结合官方的数字来看，在这一范式下：<strong>决策的边际成本被压到了可以“滥用”的水平 —— 而Jev的命名也正来源于此。</strong>
 
 > - 官方：[<https://typesafe.ai/blog](https://typesafe.ai/blog>)
 > 
@@ -305,11 +305,11 @@
 > 
 > 
 
-生成式决策把"决策"编码在自然语言里，调用方必须事后解析。
+生成式决策把“决策”编码在自然语言里，调用方必须事后解析。
 
 - 解析协议隐式依赖措辞、标点、模板，任何一个环节变化都可能让工作流静默断裂；
 
-- 更隐蔽的是<strong>选项顺序与措辞敏感</strong>：开源生态的实证（von 的选项隔离架构、Jev 与多个开源模型在选项乱序下的翻转率差异，详见 后续的 失败模式 讨论）显示，生成式模型对"哪个选项排在前面""选项叫什么名字"高度敏感，而 Jev 式直接决策模型至少将这一点转化为可测量、可攻击、可防御的显式问题；
+- 更隐蔽的是<strong>选项顺序与措辞敏感</strong>：开源生态的实证（von 的选项隔离架构、Jev 与多个开源模型在选项乱序下的翻转率差异，详见 后续的 失败模式 讨论）显示，生成式模型对“哪个选项排在前面”“选项叫什么名字”高度敏感，而 Jev 式直接决策模型至少将这一点转化为可测量、可攻击、可防御的显式问题；
 
 ---
 
@@ -319,7 +319,7 @@
 > 
 > 
 
-LLM 的文本回答可以附带一句"我很确定"，但这句话不是概率【甚至可以输出口头概率，但它依然是不准确的】。
+LLM 的文本回答可以附带一句“我很确定”，但这句话不是概率【甚至可以输出口头概率，但它依然是不准确的】。
 
 而概率校准（calibration）则要求：给 0.2 概率的事件，长期看恰好约 20% 发生。生成式模型的 verbalized confidence 与其真实正确率之间的鸿沟，是 2022 年以来大量实证研究的主题，如 Kadavath 等首次系统测量了 P(True) 与真实校准的差距【2207.05221】。
 
@@ -343,13 +343,13 @@ LLM 的文本回答可以附带一句"我很确定"，但这句话不是概率�
 
 - <strong>声明式问题</strong>（primitive）：Choice/Score/Noul 三种原语，选项由调用方给出，模型不自由发挥；
 
-- <strong>概率输出</strong>：对每个选项给概率，且公开承诺<strong>"和为一（归一化）"与按单个问题选项基数限制（K≤255）的两阶段打分【即对于超出基数限制的选项拆成两步，见</strong><https://docs.typesafe.ai/primitives/choice.md><strong>】</strong>；
+- <strong>概率输出</strong>：对每个选项给概率，且公开承诺<strong>“和为一（归一化）”与按单个问题选项基数限制（K≤255）的两阶段打分【即对于超出基数限制的选项拆成两步，见</strong><https://docs.typesafe.ai/primitives/choice.md><strong>】</strong>；
 
   - <strong>阶段 1：打分粗筛</strong>：用 Score / Noul 类打分逻辑，对全部候选集合做相关性打分、排序，捞出 Top-N 短名单（N ≤ 255）
 
   - <strong>阶段 2：原生 Choice 精判</strong>：把短名单送入标准 Choice 原语，输出最终选择、概率分布、置信度
 
-- <strong>并行独立评估</strong>：同一 state 上的多个问题并行求值，"adding more questions does not create context-rot"【官方，docs.typesafe.ai】，这是对生成式模型"上下文污染"问题的结构性解决应对；
+- <strong>并行独立评估</strong>：同一 state 上的多个问题并行求值，“adding more questions does not create context-rot”【官方，docs.typesafe.ai】，这是对生成式模型“上下文污染”问题的结构性解决应对；
 
 - <strong>训练目标与生成解耦</strong>：官方路线是 RLCD（Reinforcement Learning for Calibrated Decisions，校准决策强化学习）——训练模型返回决策与校准概率，而非生成文本；
 
@@ -422,7 +422,7 @@ Jev 官方将API的调用方式（问法）分为收窄为三种原语（primiti
 |---|---|---|---|---|
 |<strong>Choice</strong>|从调用方声明的 K 个选项中选一个，返回全选项概率分布|`choice`（最高概率选项）、`probabilities`（和为 1 的全分布）、`confidence`|K ≤ 255 选项|选项由调用方枚举、模型不自由发挥；K 个互斥选项，输出是离散分布|
 |<strong>Score</strong><br>|把对象放到一条有序 rubric 层级<strong>[量表]</strong>上打分，返回概率加权的期望位置<br>|`score`（可落在两层之间的连续值）、`legend`、`probabilities`、`confidence`<br>|至少 2 级、至多 10 级|与 Choice 的区别在“层级有序”：$score = \sum {level × p(level)}$ 是期望位置而非档位整数；<br>与 Noul 的区别在量表 ≥2 档；|
-|<strong>Noul</strong>|对单一命题做 yes/no 判断，返回“yes”的概率|`noul`（0=no、1=yes 的概率）|二值，无独立 confidence 字段|命名一说源自 "Bernoulli distribution" 的缩写【转引见第三方插件 github.com/simonw/llm-typesafe ，官方文档未见词源说明】；<br>是 Score 量表压到 2 档时的特例，但 API 形态独立|
+|<strong>Noul</strong>|对单一命题做 yes/no 判断，返回“yes”的概率|`noul`（0=no、1=yes 的概率）|二值，无独立 confidence 字段|命名一说源自 “Bernoulli distribution” 的缩写【转引见第三方插件 github.com/simonw/llm-typesafe ，官方文档未见词源说明】；<br>是 Score 量表压到 2 档时的特例，但 API 形态独立|
 
 这里有四点补充：
 
@@ -493,13 +493,13 @@ Jev 官方将API的调用方式（问法）分为收窄为三种原语（primiti
 |<strong>温度缩放</strong>（temperature scaling，T）|冻结模型后用 $p=softmax(logits/T)$ 压平/锐化分布，不改 argmax，只在留出集上拟合标量 T|开源项目：<br>- github.com/bespokelabsai/nimble T=2.179<br>- github.com/NandhaKishorM/laya 按题型×选项数分组|属<strong>后处理校准</strong>，不训练权重；粒度缺陷的实测讨论见后续内容；|
 |<strong>内禀校准 vs 后处理校准</strong>|- 内禀校准指校准由训练目标本身保证（RLCD/评分规则 RL，严格适当性）；<br>- 后处理校准指冻结模型后另拟合参数（如上边的温度缩放）|内禀侧的代表就是RLCR；后处理侧见上一行，通常代表是Laya；|二者可叠加不互斥；开源实践几乎都“<strong>先内禀/监督、再以后处理补充校准”</strong>|
 
-需要注意，上述提到的校准度量（ECE/Brier/温度缩放）回答的是"报告概率 p 的预测是否长期以比例 p 正确"——即模型对<strong>同一答案</strong>置信得准不准。与早期 Kuhn 等（2023，2302.09664）提出的<strong>语义不确定性不同，</strong>其主要关注另一类问题：当多个回答只是同一答案的不同措辞/同义改写时，模型是否把它们当成了互斥的不同选项、从而稀释概率！
+需要注意，上述提到的校准度量（ECE/Brier/温度缩放）回答的是“报告概率 p 的预测是否长期以比例 p 正确”——即模型对<strong>同一答案</strong>置信得准不准。与早期 Kuhn 等（2023，2302.09664）提出的<strong>语义不确定性不同，</strong>其主要关注另一类问题：当多个回答只是同一答案的不同措辞/同义改写时，模型是否把它们当成了互斥的不同选项、从而稀释概率！
 
-> 其做法是先用句向量把同义回答聚类、在簇内聚合证据，再区分"模型拿不准该选哪一个真实答案"（epistemic，可随数据改善）与"答案本身措辞不一、没有唯一真值"（linguistic 不确定性）之间的差异。
+> 其做法是先用句向量把同义回答聚类、在簇内聚合证据，再区分“模型拿不准该选哪一个真实答案”（epistemic，可随数据改善）与“答案本身措辞不一、没有唯一真值”（linguistic 不确定性）之间的差异。
 > 
 > 
 
-这里实际涉及到了类型决策模型TDM本身的特征：其定位为对调用方<strong>枚举声明</strong>的选项集读出概率，恰好就把"选项是否互斥/同义"的责任前置给了调用方！【
+这里实际涉及到了类型决策模型TDM本身的特征：其定位为对调用方<strong>枚举声明</strong>的选项集读出概率，恰好就把“选项是否互斥/同义”的责任前置给了调用方！【
 
 > 这个实践当中需要注意：若声明的选项之间存在语义重叠或可互相改写，ECE 再小也会把语言学不确定性误算成决策不确定性！
 > 
@@ -595,7 +595,7 @@ Jev 官方将API的调用方式（问法）分为收窄为三种原语（primiti
 
 > 定位：这部分主要是对Jev背后涉及的数学机制进行基础铺垫 —— 
 > 
-> - 校准概率"在数学上是什么？
+> - 校准概率“在数学上是什么？”
 > 
 > - 训练它们的关键机制（评分规则 RL）为什么成立？
 > 
@@ -625,9 +625,9 @@ Jev 官方将API的调用方式（问法）分为收窄为三种原语（primiti
 
   - 其中 $B_b$ 为第 b 个置信度桶，$n_b$为该桶样本数，$\mathrm{conf}(B_b)$ 为桶内平均预测概率，$\mathrm{acc}(B_b)$ 为桶内经验准确率；
 
-  - ECE=0 是理想校准 —— 它惩罚的是"置信度与正确率的系统性偏差"，<strong>与准确率正交；</strong>也就是一个 95% 准确率但全部报 0.6 置信度的模型可以有很高的 ECE；
+  - ECE=0 是理想校准 —— 它惩罚的是“置信度与正确率的系统性偏差”，<strong>与准确率正交；</strong>也就是一个 95% 准确率但全部报 0.6 置信度的模型可以有很高的 ECE；
 
-  - <strong>简单来讲：ECE 度量"准不准"，但它不惩罚"该自信时不自信"</strong>—— 要把准确率与校准压进同一个可优化的标量里，用的是 Brier 分数。
+  - <strong>简单来讲：ECE 度量“准不准”，但它不惩罚“该自信时不自信”</strong>—— 要把准确率与校准压进同一个可优化的标量里，用的是 Brier 分数。
 
 - <strong>Brier 得分</strong>：在二元情况下，q 为预测正类概率、$c\in\{0,1\}$ 为真实标签：$\mathrm{S}(q,c)=(q-c)^2$；多分类情况下推广为：
 
@@ -637,7 +637,7 @@ Jev 官方将API的调用方式（问法）分为收窄为三种原语（primiti
 
   - 实际操作当中，对BS分数的最小化，即等价于对负BS分数进行最大化，可以转化为我们的最大化目标函数；
 
-  - <strong>实际意义上来讲：Brier 会同时惩罚"答错"与"过度自信"</strong>：
+  - <strong>实际意义上来讲：Brier 会同时惩罚“答错”与“过度自信”</strong>：
 
   > 报 0.9 答对得 $(0.9−1)^2=0.01$的小罚、答错得 $(0.9)^2$=0.81 的大罚；
   > 
@@ -659,7 +659,7 @@ Jev 官方将API的调用方式（问法）分为收窄为三种原语（primiti
 
 ---
 
-## 3.2、严格适当评分规则：为什么"报真实概率"是最优策略
+## 3.2、严格适当评分规则：为什么“报真实概率”是最优策略
 
 <strong>定义</strong>：一个评分规则 $S(q,c)$ 是严格适当（strictly proper）的，当且仅当在真实条件概率 ($p_y$) 下，报 ($q=p_y$) 使期望评分最优：
 
@@ -669,7 +669,7 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 > 
 > - 如果模型的真实置信是 p，那么无论它怎么在 q≠p 处夸大或压低，期望得分都严格更低；
 > 
-> - 这就把"如实报告概率"变成一个最优策略，而不是靠额外约束去要求；
+> - 这就把“如实报告概率”变成一个最优策略，而不是靠额外约束去要求；
 > 
 > - 其数学依据可以追溯至 Brier（1950）与 Gneiting & Raftery（2007）的严格适当评分规则理论，这里不在展开，如下所示就是<strong>恰当评分规则（proper scoring rule）+ Bregman 散度 + 凸共轭 / 熵的</strong>经典框架：
 > 
@@ -742,7 +742,7 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 | 不发生（$y=0$）单点得分 $S(p,0)$| $-p^2$|
 | Bregman 散度 $d(p,q)$| $(q-p)^2$（平方损失，Brier 损失）|
 
-- 严格适当性的意义在于：<strong>如果模型以"最小化期望评分"为目标训练，它的唯一不动点就是报真实概率——校准不是正则项，而是目标函数本身的性质 —— 也就是说，把校准写进目标函数！</strong>
+- 严格适当性的意义在于：<strong>如果模型以“最小化期望评分”为目标训练，它的唯一不动点就是报真实概率——校准不是正则项，而是目标函数本身的性质 —— 也就是说，把校准写进目标函数！</strong>
 
 ![fig-08](figures/fig-08.png)
 
@@ -752,7 +752,7 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 
   $R_{\mathrm{RLCR}}=\mathbb{1}[\text{correct}]-\lambda\,S(q,c),\qquad S(q,c)=(q-c)^2$
 
-- 其中第一项保留"答对"激励（就是普通 RLVR），第二项是则是二元 Brier 惩罚；
+- 其中第一项保留“答对”激励（就是普通 RLVR），第二项是则是二元 Brier 惩罚；
 
 - <strong>定理 1（双目标同时最优）</strong>：在 $Bernoulli(p_y)$ 结果下，该奖励同时满足：
 
@@ -792,7 +792,7 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 > 
 > 
 
-- 【评分规则/奖励层面】<strong>评分规则必须"有界"——log score 会诱发 reward hacking</strong>
+- 【评分规则/奖励层面】<strong>评分规则必须“有界”——log score 会诱发 reward hacking</strong>
 
   - 对数评分（log score）虽是恰当评分，但<strong>无界</strong>：当预测置信度$p \to 0$时，对错回报差趋于无穷，无法找到有限系数保证激励单调，会引发奖励投机（reward hacking），<strong>模型倾向故意答错、报0置信度；</strong>
 
@@ -802,9 +802,9 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 
 - 【关于口头置信度的方案】<strong>verbalized confidence 未校准（语言化置信度 ≠ 概率）</strong>
 
-  - 口头置信度是另一种朴素方案，但 Kadavath 等（Anthropic，2022）系统测量了"模型嘴上说的确信度"与真实校准的差距：<strong>通过提示语（"True/False"）读出的 P(True) 明显优于自由文本置信度，但依然不是校准概率；</strong>
+  - 口头置信度是另一种朴素方案，但 Kadavath 等（Anthropic，2022）系统测量了“模型嘴上说的确信度”与真实校准的差距：<strong>通过提示语（“True/False”）读出的 P(True) 明显优于自由文本置信度，但依然不是校准概率；</strong>
 
-  - 实际这也是上述讨论的<strong>生成式决策"的第三层浪费的机制根源 —— 也是 TDM "把概率当一等的输出结构"的核心动机；</strong>
+  - 实际这也是上述讨论的<strong>生成式决策“第三层浪费”的机制根源 —— 也是 TDM“把概率当作一等输出结构”的核心动机；</strong>
 
 ---
 
@@ -818,7 +818,7 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 
 - 对 4B基座 使用 95461条纯意图数据进行一轮训练后：在 JevBench 上指标 81.4% 反而降至 76.2%，ECE由0.057升至0.116 —— <strong>域内拟合提升越好，分布外（OOD）校准会越差</strong>
 
-  > - 训练数据的<strong>任务格式多样性</strong>与<strong>输入长度分布对齐</strong>至关重要；
+  > - 训练数据的<strong>任务格式多样性</strong>与<strong>输入长度分布对齐</strong>，决定结论能否迁移；
   > 
   > - 仅堆砌短文本推理数据会损害长上下文决策能力；
   > 
@@ -832,7 +832,7 @@ $p_y=\arg\max_q\ \mathbb{E}_{c\sim\mathrm{Bernoulli}(p_y)}\,S(q,c)$
 
 ## 3.4、后处理校准：温度缩放与实测效果
 
-另一个关键认识或教训是：<strong>"判别训练"与"校准"是两个不同的目标</strong>
+另一个关键认识或教训是：<strong>“判别训练”与“校准”是两个不同的目标</strong>
 
 - 把前者拟合得更狠不会顺带拿到后者；<strong>小基座甚至需要先补判别力，再谈校准</strong>；
 
@@ -866,11 +866,11 @@ T^∗=\argmin_T NLL(留出集;T)\$
 
 ## 3.5、校准的语义边界
 
-- <strong>校准是组率（统计样本上的结果），不是单例保证</strong>：官方明示"these rates describe groups of predictions, not a guarantee about any single answer"，也就是单个决策的 0.6 概率既不保证对也不保证错；
+- <strong>校准是组率（统计样本上的结果），不是单例保证</strong>：官方明示“these rates describe groups of predictions, not a guarantee about any single answer”，也就是单个决策的 0.6 概率既不保证对也不保证错；
 
-- <strong>概率是条件的</strong>：SemIf 明示返回概率"conditional on the supplied options"，须在使用负载上自行校准验证 —— 同一问题换选项措辞，概率含义也会随之变化（选项敏感性问题见后续讨论）；
+- <strong>概率是条件的</strong>：SemIf 明示返回概率“conditional on the supplied options”，须在使用负载上自行校准验证 —— 同一问题换选项措辞，概率含义也会随之变化（选项敏感性问题见后续讨论）；
 
-- 评分规则 RL 是"校准训练"的机制核心：RLCD（官方）、RLCR（学术）、Laya/OpenJev-RLCD（开源）等均基于同一数学内核实现，它们的差异仅在奖励组成、数据组织与公开程度，更具体的内容会在后续训练方法与数据部分讨论。
+- 评分规则 RL 是“校准训练”的机制核心：RLCD（官方）、RLCR（学术）、Laya/OpenJev-RLCD（开源）等均基于同一数学内核实现，它们的差异仅在奖励组成、数据组织与公开程度，更具体的内容会在后续训练方法与数据部分讨论。
 
 ---
 
@@ -934,8 +934,8 @@ T^∗=\argmin_T NLL(留出集;T)\$
 
 |原语|语义|返回字段|硬约束|
 |---|---|---|---|
-|Choice|从 K 个枚举选项中选一个；K 较大时先对各选项独立打分、再做显式选择（两阶段）|`choice` / `probabilities`（和为 1）/ `confidence`|<strong>每 Choice 最多 255 个选项</strong>；api.md："You can have a maximum of 255 options per Choice"|
-|Score|在有序 rubric 层级上打分，`score` 为概率加权期望位置（可落在两层之间）|`score` / `legend` / `probabilities` / `confidence`|<strong>至少 2 级、最多 10 级</strong>；api.md："A Score should have at least two levels; the API accepts up to 10"|
+|Choice|从 K 个枚举选项中选一个；K 较大时先对各选项独立打分、再做显式选择（两阶段）|`choice` / `probabilities`（和为 1）/ `confidence`|<strong>每 Choice 最多 255 个选项</strong>；api.md：“You can have a maximum of 255 options per Choice”|
+|Score|在有序 rubric 层级上打分，`score` 为概率加权期望位置（可落在两层之间）|`score` / `legend` / `probabilities` / `confidence`|<strong>至少 2 级、最多 10 级</strong>；api.md：“A Score should have at least two levels; the API accepts up to 10”|
 |Noul|单一命题 yes/no，返回 yes 的概率|`noul`（0=no、1=yes 的概率）|二值；命名一说源自 Bernoulli 分布【转引，第三方插件 README；官方文档未见词源说明】|
 
 ---
@@ -968,8 +968,8 @@ POST /v1/systemone
 
 |语义|官方原文 / 数值|对调用方的含义|
 |---|---|---|
-|并行独立评估|"Every question is evaluated independently, so <strong>adding more questions does not create context-rot</strong>"|同一 state 上独立承载多少问题，问题之间互不污染；这是对生成式模型“多问共上下文导致提示干扰”的结构性回答|
-|扇出延迟近常数|fan-out.md："sending many questions in a single API call… adding more questions usually has little effect on response time"|多问题摊销的是同一次 state 处理成本；官方<strong>未给</strong>单请求问题数硬上限【问题数量不上限】|
+|并行独立评估|“Every question is evaluated independently, so <strong>adding more questions does not create context-rot</strong>”|同一 state 上独立承载多少问题，问题之间互不污染；这是对生成式模型“多问共上下文导致提示干扰”的结构性回答|
+|扇出延迟近常数|fan-out.md：“sending many questions in a single API call… adding more questions usually has little effect on response time”|多问题摊销的是同一次 state 处理成本；官方<strong>未给</strong>单请求问题数硬上限【问题数量不上限】|
 |上下文窗口|<strong>64k tokens / 请求</strong>；<br>其中 state + 最长问题 ≤ <strong>32k；</strong>|长 state（工单、日志全文）占用的是 32k 子预算|
 |限流|<strong>100K tokens/second + 80 requests/second</strong>（动态调整中，超限返 429）|官方标注“动态调整中”，非 SLA 承诺|
 |输入计费规则|按 input token 计费，<strong>output token 免费</strong><br>|响应是结构化字段而非逐 token 生成，输出没有边际成本|
@@ -984,7 +984,7 @@ POST /v1/systemone
 
 - <strong>高基数 Choice 走两阶段</strong>：
 
-  - 官方博客原文 "Jev supports a cardinality up to 255. For the higher cardinality choices, we do a 2 stage-system of scoring independently then making an explicit choice"【官方，[<https://typesafe.ai/blog](https://typesafe.ai/blog>)】
+  - 官方博客原文 “Jev supports a cardinality up to 255. For the higher cardinality choices, we do a 2 stage-system of scoring independently then making an explicit choice”【官方，[<https://typesafe.ai/blog](https://typesafe.ai/blog>)】
 
   - 这解释了为什么 255 不是“模型一次能看见多少选项”的语义上限，而是“显式选择阶段”的工程上限；
 
@@ -1054,7 +1054,7 @@ POST /v1/systemone
 
 - 实验 1 与官方加问题不会上下文衰减的承诺直接互证——只有当 state 被算一次、多问题在其上分叉，加问题才既不重算 state、又不互相污染；
 
-  > - 开源项目 kev 也有提到 "the shared-state trick only needs the KV cache of the state to be computed once and reused across questions"，直接支持了这一推断；
+  > - 开源项目 kev 也有提到 “the shared-state trick only needs the KV cache of the state to be computed once and reused across questions”，直接支持了这一推断；
   > 
   > - github.com/jaredpalmer/kev；
   > 
@@ -1134,10 +1134,10 @@ Jev 发布（2026-09-15）到本报告（材料截止2026-10-19）的一个多�
 
 | 仓库| 骨干 + 决策头| 是否训练| 关键指标| 亮点 / 教训| 来源|
 |---|---|---|---|---|---|
-| <strong>Laya</strong>| ModernBERT-large（395M）+ 决策头（≈26.5M，合计 421M）| 是（完整公开 RLCD 配方）| T4 延迟：单问英文 39.5ms / 多语 32.8ms；<br>    10 问批量 158.6ms（15.9/q）/ 72.3ms（7.2/q）；<br>    50 问 337ms（6.8/q）。<br>    校准：typed raw ECE 0.213→0.081（温度后）、意图分类 0.206→0.111| <strong>本路线标杆，且唯一把"怎么做"完整公开</strong>：别人只给目标不给方法，它把 Jev 的 RLCD 训练配方（怎么设计奖励、怎么探索）全部开源，别人能照着复现；还老实承认标签很多时表现差（77 类只 0.425）| github.com/NandhaKishorM/laya|
-| <strong>von</strong>| ModernBERT-large（395M）+ Option-Marker 头| 是（listwise softmax CE + Brier 监督，不走 RL）| JevBench hard（111 题×4 排序）：1.1 翻转 49.5% → 1.2 降到 0%；score 任务翻转熵 0.61→0.00。<br>    延迟 p50 0.096s（4 vCPU Xeon 8488C，OpenVINO）/ 0.023s（A10G）| <strong>解决"选项顺序影响答案"的洁癖方案</strong>：改一处结构（选项只看共享前提+自己、位置编号从前提后重数），让"打乱选项"在数学上根本不改变判断——原来一打乱就错一半，现在彻底免疫（顺序不变性）| github.com/wfzyx/von|
-| <strong>verdict-2.0</strong>| ModernBERT-base（149.6M）+ GLiClass| 是| 自报 \~20–25ms/决策、浏览器 WebGPU 内 \<600MB 推理；<br>    flip rate 7.41%（Kev-0.5B）→ 4.76%| <strong>两套头分工管"对不对"和"信不信"</strong>（Distribution Head 对齐答案 + Confidence Head 专门管置信度），再用"打乱选项"的对称惩罚把"换个顺序就翻答案"从 7.4% 压到 4.8%；<br>    <strong>坑</strong>：所有数字都是自己报的、跑在自己整理的数据上、没经第三方复核，要打折看| 全部数字跑在作者自定义留出集、未经第三方复核；github.com/Heman10x-NGU/openJev-verdict-2.0|
-| <strong>NanoJev</strong>| Qwen3-0.6B + 三种按统计结构分的决策头<br> | 是（CE 训练；RLCD 后训练 roadmap 标注）| <br> | <strong>证明决策头可以又小又专</strong>：用最小 0.6B 模型跑通"按题型分头"（单选/是非/打分各配一个头），一个前向算完全部；<br>    <strong>坑</strong>：只在游戏（Maze/Snake/ViZDoom）上测过，换到客服/路由场景迁移性要自己验证| github.com/TianyuCodings/NanoJev|
+| <strong>Laya</strong>| ModernBERT-large（395M）+ 决策头（≈26.5M，合计 421M）| 是（完整公开 RLCD 配方）| T4 延迟：单问英文 39.5ms / 多语 32.8ms；<br>    10 问批量 158.6ms（15.9/q）/ 72.3ms（7.2/q）；<br>    50 问 337ms（6.8/q）。<br>    校准：typed raw ECE 0.213→0.081（温度后）、意图分类 0.206→0.111| <strong>本路线标杆，且唯一把“怎么做”完整公开</strong>：别人只给目标不给方法，它把 Jev 的 RLCD 训练配方（怎么设计奖励、怎么探索）全部开源，别人能照着复现；还老实承认标签很多时表现差（77 类只 0.425）| github.com/NandhaKishorM/laya|
+| <strong>von</strong>| ModernBERT-large（395M）+ Option-Marker 头| 是（listwise softmax CE + Brier 监督，不走 RL）| JevBench hard（111 题×4 排序）：1.1 翻转 49.5% → 1.2 降到 0%；score 任务翻转熵 0.61→0.00。<br>    延迟 p50 0.096s（4 vCPU Xeon 8488C，OpenVINO）/ 0.023s（A10G）| <strong>解决“选项顺序影响答案”的洁癖方案</strong>：改一处结构（选项只看共享前提+自己、位置编号从前提后重数），让“打乱选项”在数学上根本不改变判断——原来一打乱就错一半，现在彻底免疫（顺序不变性）| github.com/wfzyx/von|
+| <strong>verdict-2.0</strong>| ModernBERT-base（149.6M）+ GLiClass| 是| 自报 \~20–25ms/决策、浏览器 WebGPU 内 \<600MB 推理；<br>    flip rate 7.41%（Kev-0.5B）→ 4.76%| <strong>两套头分工管“对不对”和“信不信”</strong>（Distribution Head 对齐答案 + Confidence Head 专门管置信度），再用“打乱选项”的对称惩罚把“换个顺序就翻答案”从 7.4% 压到 4.8%；<br>    <strong>坑</strong>：所有数字都是自己报的、跑在自己整理的数据上、没经第三方复核，要打折看| 全部数字跑在作者自定义留出集、未经第三方复核；github.com/Heman10x-NGU/openJev-verdict-2.0|
+| <strong>NanoJev</strong>| Qwen3-0.6B + 三种按统计结构分的决策头<br> | 是（CE 训练；RLCD 后训练 roadmap 标注）| <br> | <strong>证明决策头可以又小又专</strong>：用最小 0.6B 模型跑通“按题型分头”（单选/是非/打分各配一个头），一个前向算完全部；<br>    <strong>坑</strong>：只在游戏（Maze/Snake/ViZDoom）上测过，换到客服/路由场景迁移性要自己验证| github.com/TianyuCodings/NanoJev|
 
 - <strong>路线小结</strong>：
 
@@ -1161,14 +1161,14 @@ Jev 发布（2026-09-15）到本报告（材料截止2026-10-19）的一个多�
 
 | 仓库| 骨干 + 读出| 是否训练| 关键指标| 亮点 / 教训| 来源|
 |---|---|---|---|---|---|
-| <strong>SemIf</strong>| 冻结 Qwen3.5-4B，字母读出（首 token 挑 A/B/C softmax）| 否| 在 RTX 3090（21 条二值判据，median of 3）上：直接读 typed logits 1.023s（0 输出 token） vs 自回归生成 JSON 数组 5.332s（111 token）—— 快 5.21×| <strong>"只读不说"比"让它写答案"快 5 倍</strong>：完全不用训练，冻结模型直接读分数；同时很诚实——<strong>它明确说返回的是"给定选项下的概率"、不是真实置信度，用之前得自己校准</strong>| github.com/TheoLeeCJ/SemIf-OpenJev|
-| <strong>LLM2Jev</strong>| 冻结 Qwen3.5-4B，前缀自由（prefix-free）数字编号（[1]…[K]，后缀 k]）| 否（微调仅对小模型/高基数有 targeted 收益）| 冻结开箱 JevBench 81.4% / ECE 0.057，与同基座微调社区模型打平；<br>    三后端 P50 48ms / P95 346ms（对照 Jev 1.13.0 P50 652ms）| <strong>两个贡献</strong>：一是编号办法打破"最多 16 个选项"的天花板（前缀自由编号），任意多选项都能一次打分；二是给给出了见解——<strong>4B 以上的大模型不训练就够准，硬微调反而更差</strong>| arXiv:2610.02076<br> |
-| <strong>kev</strong>| Qwen3.5/3.8 + rank-16 LoRA + 小 pointer head| 是| H100 上 Kev-4B 6 问短文本 18.1/12.9ms（新文本/缓存后）；<br>    温度 0.8B 2.35 / 4B 2.41 / 9B 2.19 / 27B 1.32| <strong>全生态最透明的踩坑记录</strong>：本想"把多个问题打包成一条、用掩码隔开"省算力，结果发现底层注意力机制（Gated DeltaNet）根本不理会你设的隔离，<strong>打包在机制上不成立；只好退回"每问一行、state 缓存复用"，两种做法差距 \<4e-6</strong>| github.com/jaredpalmer/kev|
-| <strong>Nimble</strong>| Qwen3.5-9B + LoRA r16，单 token 直接读 logits| 是（CE；创新在数据整编）| H100 中位 106ms（对照同报告 Jev 1.13.0 API 中位 246.7ms）；温度 T=2.179| <strong>创新在"怎么造训练数据"不在算法</strong>：改一个关键事实就让答案翻转、删掉证据就让它"我不知道"，用这套对比式数据训练；<br>    <strong>坑：训练算法还是老一套，且"打分"类题型越训越离谱（ECE 反升），被当"全局单一温度对异构负载不够"的反例</strong>| github.com/bespokelabsai/nimble|
-| <strong>jevk5</strong>| Qwen3.5-4B/9B + 蒸馏 LoRA，SemIf 式字母 softmax| 是| H100 短决策 13.2ms（eager ≈70ms）；<br>    CUDA graph 预编译<br> | <strong>选项多就走"分组淘汰赛"</strong>（≤16 一次算，\>16 分几轮淘汰）；配了双温度修补淘汰造成的失准；<strong>坑：两个温度都只在 500 条小数据上拟合、且不敢动最终答案</strong>| github.com/allebee/jevk5<br> |
-| <strong>openthai</strong>| Qwen3.5-0.8B（手术摘除 vision encoder，LM head 换 256-way slot softmax）| 是（全参重训 slot head）| 训练管线 = 5B 泰语 tokens CPT（≈1 天）+ 决策 SFT（≈0.5 天）+ 后校准，1× H100 约 1.5 天完成全流程<br> | <strong>把整套范式搬去低资源语言（泰语）的完整配方</strong>：1 张卡 1.5 天跑完；也是这条路线里少见的"整个脑袋重训"（全参重训 slot head）而不是只加小补丁| github.com/iapp-technology/openthai-systemone|
-| <strong>reflex</strong>| 冻结 Qwen3.5-4B，靠读出技巧| 否（核心发现“微调反而是陷阱”）| —| <strong>核心发现：微调反而是坑</strong>——花大力气做的 4 套 LoRA + 27B 教师蒸馏，只在"长得像训练数据"的输入上赢，<strong>一遇到又长又模糊的真问题就失灵</strong>；真正有用的<strong>是几个读出技巧（字母化 yes/no、拆"证据/标准"、正反两遍平均）</strong>| github.com/kshetrajna12/reflex|
-| <strong>decider</strong>| Qwen3.5 2B/4B/35B-A3B + Gemma-4 12B/31B，slot 读出 + CE| 是| 现成 instruct 基座 + 拟合温度在 Decision Index 上排 \#2/\#8<br> | <strong>"现成模型 + 调个温度"就能上榜</strong>，没蒸馏 Jev 任何东西；<strong>它提醒大家：动手训练前先证明"微调真比现成模型直接读出更好"</strong>| github.com/Mapika/decider<br> |
+| <strong>SemIf</strong>| 冻结 Qwen3.5-4B，字母读出（首 token 挑 A/B/C softmax）| 否| 在 RTX 3090（21 条二值判据，median of 3）上：直接读 typed logits 1.023s（0 输出 token） vs 自回归生成 JSON 数组 5.332s（111 token）—— 快 5.21×| <strong>“只读不说”比“让它写答案”快 5 倍</strong>：完全不用训练，冻结模型直接读分数；同时很诚实——<strong>它明确说返回的是“给定选项下的概率”、不是真实置信度，用之前得自己校准</strong>| github.com/TheoLeeCJ/SemIf-OpenJev|
+| <strong>LLM2Jev</strong>| 冻结 Qwen3.5-4B，前缀自由（prefix-free）数字编号（[1]…[K]，后缀 k]）| 否（微调仅对小模型/高基数有 targeted 收益）| 冻结开箱 JevBench 81.4% / ECE 0.057，与同基座微调社区模型打平；<br>    三后端 P50 48ms / P95 346ms（对照 Jev 1.13.0 P50 652ms）| <strong>两个贡献</strong>：一是编号办法打破“最多 16 个选项”的天花板（前缀自由编号），任意多选项都能一次打分；二是给给出了见解——<strong>4B 以上的大模型不训练就够准，硬微调反而更差</strong>| arXiv:2610.02076<br> |
+| <strong>kev</strong>| Qwen3.5/3.8 + rank-16 LoRA + 小 pointer head| 是| H100 上 Kev-4B 6 问短文本 18.1/12.9ms（新文本/缓存后）；<br>    温度 0.8B 2.35 / 4B 2.41 / 9B 2.19 / 27B 1.32| <strong>全生态最透明的踩坑记录</strong>：本想“把多个问题打包成一条、用掩码隔开”省算力，结果发现底层注意力机制（Gated DeltaNet）根本不理会你设的隔离，<strong>打包在机制上不成立；只好退回“每问一行、state 缓存复用”，两种做法差距 \<4e-6</strong>| github.com/jaredpalmer/kev|
+| <strong>Nimble</strong>| Qwen3.5-9B + LoRA r16，单 token 直接读 logits| 是（CE；创新在数据整编）| H100 中位 106ms（对照同报告 Jev 1.13.0 API 中位 246.7ms）；温度 T=2.179| <strong>创新在“怎么造训练数据”不在算法</strong>：改一个关键事实就让答案翻转、删掉证据就让它“我不知道”，用这套对比式数据训练；<br>    <strong>坑：训练算法还是老一套，且“打分”类题型越训越离谱（ECE 反升），被当“全局单一温度对异构负载不够”的反例</strong>| github.com/bespokelabsai/nimble|
+| <strong>jevk5</strong>| Qwen3.5-4B/9B + 蒸馏 LoRA，SemIf 式字母 softmax| 是| H100 短决策 13.2ms（eager ≈70ms）；<br>    CUDA graph 预编译<br> | <strong>选项多就走“分组淘汰赛”</strong>（≤16 一次算，\>16 分几轮淘汰）；配了双温度修补淘汰造成的失准；<strong>坑：两个温度都只在 500 条小数据上拟合、且不敢动最终答案</strong>| github.com/allebee/jevk5<br> |
+| <strong>openthai</strong>| Qwen3.5-0.8B（手术摘除 vision encoder，LM head 换 256-way slot softmax）| 是（全参重训 slot head）| 训练管线 = 5B 泰语 tokens CPT（≈1 天）+ 决策 SFT（≈0.5 天）+ 后校准，1× H100 约 1.5 天完成全流程<br> | <strong>把整套范式搬去低资源语言（泰语）的完整配方</strong>：1 张卡 1.5 天跑完；也是这条路线里少见的“整个脑袋重训”（全参重训 slot head）而不是只加小补丁| github.com/iapp-technology/openthai-systemone|
+| <strong>reflex</strong>| 冻结 Qwen3.5-4B，靠读出技巧| 否（核心发现“微调反而是陷阱”）| —| <strong>核心发现：微调反而是坑</strong>——花大力气做的 4 套 LoRA + 27B 教师蒸馏，只在“长得像训练数据”的输入上赢，<strong>一遇到又长又模糊的真问题就失灵</strong>；真正有用的<strong>是几个读出技巧（字母化 yes/no、拆“证据/标准”、正反两遍平均）</strong>| github.com/kshetrajna12/reflex|
+| <strong>decider</strong>| Qwen3.5 2B/4B/35B-A3B + Gemma-4 12B/31B，slot 读出 + CE| 是| 现成 instruct 基座 + 拟合温度在 Decision Index 上排 \#2/\#8<br> | <strong>“现成模型 + 调个温度”就能上榜</strong>，没蒸馏 Jev 任何东西；<strong>它提醒大家：动手训练前先证明“微调真比现成模型直接读出更好”</strong>| github.com/Mapika/decider<br> |
 
 - <strong>路线小结【核心是LLM2Jev 2610.02076 的工作，之前有过部分讨论】：</strong>
 
@@ -1186,9 +1186,9 @@ Jev 发布（2026-09-15）到本报告（材料截止2026-10-19）的一个多�
 
 | 仓库| 骨干 + 决策头| 是否训练| 关键指标| 亮点 / 教训| 来源|
 |---|---|---|---|---|---|
-| <strong>agent-jev</strong>| Qwen3-0.6B（整体移除 LM 头）+ 置换等变候选头| 是（598M 全参，\~1.2GB bf16）| Typed Decisions 官方测试切分 top-1 79.25%（对照 Laya 77.00%、Jev 1.13.0 零样本 72.7%）；<br>    共享前缀 KV 复用，砍掉冗余 backbone token 操作 92.4%（延迟 609.65→298.91ms，约 −51%，最大概率差 0.000508 且答案不变）| <strong>让"选项怎么排列"在数学上彻底不掺进打分</strong>（置换等变头），比"训练时打乱选项"更根治；多个问题共用一段计算能省约一半时间；<strong>全生态唯一给"比 Laya 高 2.25 个点"配了置信区间 [+0.65,+3.90]</strong>，不是空口报数<br> | github.com/malevrigns/agent-jev|
-| <strong>Astro-Han/decision-head-rlcd</strong>| Qwen3.5-4B + 4.9M LoRA（rank 8，仅 attention）| 是| —| <strong>把 RL 当严谨实验做</strong>：固定种子、只按"测试数据和训练数据像不像"分组（同集/同结构近料/同结构异料/结构缺失）报告；<strong>结论扎心：训练时没见过的结构，RL 不但没帮上忙、还比不训练更差</strong>| github.com/Astro-Han/decision-head-rlcd<br> |
-| <strong>OpenJev-RLCD</strong>| Qwen3-1.7B 两阶段 RLCD| 是| Cov@5% 从 GRPO 的 19% 提到 81%<strong>（相同风险预算下覆盖更多可回答样本）</strong>；MMLU-Pro acc 42.3→47.7| <strong>把 RLCD 拆成两段做</strong>（先校准答案、再强化推理过程），同样风险预算下能答对的题明显变多；<strong>注意：准确率提升不大，主要改善的是"自信程度/校准"</strong>| github.com/ZimmyGao/openjev-rlcd<br>    论文：2609.38850 |
+| <strong>agent-jev</strong>| Qwen3-0.6B（整体移除 LM 头）+ 置换等变候选头| 是（598M 全参，\~1.2GB bf16）| Typed Decisions 官方测试切分 top-1 79.25%（对照 Laya 77.00%、Jev 1.13.0 零样本 72.7%）；<br>    共享前缀 KV 复用，砍掉冗余 backbone token 操作 92.4%（延迟 609.65→298.91ms，约 −51%，最大概率差 0.000508 且答案不变）| <strong>让“选项怎么排列”在数学上彻底不掺进打分</strong>（置换等变头），比“训练时打乱选项”更根治；多个问题共用一段计算能省约一半时间；<strong>全生态唯一给“比 Laya 高 2.25 个点”配了置信区间 [+0.65,+3.90]</strong>，不是空口报数<br> | github.com/malevrigns/agent-jev|
+| <strong>Astro-Han/decision-head-rlcd</strong>| Qwen3.5-4B + 4.9M LoRA（rank 8，仅 attention）| 是| —| <strong>把 RL 当严谨实验做</strong>：固定种子、只按“测试数据和训练数据像不像”分组（同集/同结构近料/同结构异料/结构缺失）报告；<strong>结论扎心：训练时没见过的结构，RL 不但没帮上忙、还比不训练更差</strong>| github.com/Astro-Han/decision-head-rlcd<br> |
+| <strong>OpenJev-RLCD</strong>| Qwen3-1.7B 两阶段 RLCD| 是| Cov@5% 从 GRPO 的 19% 提到 81%<strong>（相同风险预算下覆盖更多可回答样本）</strong>；MMLU-Pro acc 42.3→47.7| <strong>把 RLCD 拆成两段做</strong>（先校准答案、再强化推理过程），同样风险预算下能答对的题明显变多；<strong>注意：准确率提升不大，主要改善的是“自信程度/校准”</strong>| github.com/ZimmyGao/openjev-rlcd<br>    论文：2609.38850 |
 
 - <strong>路线小结：</strong>
 
@@ -1236,10 +1236,10 @@ Jev 发布（2026-09-15）到本报告（材料截止2026-10-19）的一个多�
 
 | 仓库| 骨干| 是否训练| 关键指标| 亮点 / 教训| 来源|
 |---|---|---|---|---|---|
-| <strong>AnyJev</strong>| 任意 LLM（实测 Qwen3-8B）+ 分级读出头<br> | 否（L0/L1 无梯度；L2 闭式解读出头）| Banking77 20-way（300 题）：准确率 0.747→0.807、ECE 0.240→0.095、≤5% 错误下可自动决策比例 7.7%→52.0%；order-flip 率 0.230→0.073| <strong>最优雅：不用训练</strong>——从模型中间层"解一道线性方程"就得到打分头（闭式读出头），再让选项转着圈各看一遍、平均掉位置偏见（K 次旋转去偏）；<strong>效果：校准好了，能放心自动拍板的比例从 7.7% 涨到 52%</strong><br> | 论文：2610.00831（Nokia Sunnyvale + 腾讯混元）|
-| <strong>jev-visual</strong>| Qwen3.5-0.8B-4bit（Apple Silicon，MLX）| 否（无训练无校准）| 64 决策独立 vs 共享评分中位 37.30s→2.40s；生成 JSON 在 4/16/64 决策下未通过完整 schema| <strong>只算旁证、不算质量证据</strong>：在苹果芯片上只跑到早期 demo（输出的 JSON 格式都不完整），能证明"多个问题共用一次图像特征能省约 15 倍时间"，但别拿它当"效果好不好"的证据| github.com/hr98w/jev-visual|
-| <strong>Visual Jev</strong>| Qwen3-VL-4B-Instruct| 是（含专用 typed head 对照）| 独立串行 50.7ms/题 → 批量不共享前缀 19.3ms（2.6×）→ 共享前缀+同批 5.7ms/题（176 Q/s，相对串行 8.9×）| <strong>全生态唯一把两个提速来源分开测</strong>：<strong>"一次处理多个问题"和"复用算过的部分"各值多少，结论是两样都得要（正交）</strong>；还严谨证明：专门加个打分头并不比直接读模型原分数更准（macro 0.761 vs 0.761）| 论文:2609.25845|
-| <strong>PixelJev</strong>| Qwen3.5-VL 2B/4B| 混合（frozen / 语言侧 LoRA / held-out 温度校准三阶段分离）| Pets frozen 2B 60.13% → 64-shot adapted 92.40%（+32.3pp）| <strong>把"看图做决定"定义成一套标准合同</strong>（图+运行时的选项清单+程序返回稳定 ID）；严谨证明效果提升<strong>全来自小适配器（LoRA）、"换读出方式"贡献是 0</strong>| 论文:2609.29283（南大/MSRA）|
+| <strong>AnyJev</strong>| 任意 LLM（实测 Qwen3-8B）+ 分级读出头<br> | 否（L0/L1 无梯度；L2 闭式解读出头）| Banking77 20-way（300 题）：准确率 0.747→0.807、ECE 0.240→0.095、≤5% 错误下可自动决策比例 7.7%→52.0%；order-flip 率 0.230→0.073| <strong>最优雅：不用训练</strong>——从模型中间层“解一道线性方程”就得到打分头（闭式读出头），再让选项转着圈各看一遍、平均掉位置偏见（K 次旋转去偏）；<strong>效果：校准好了，能放心自动拍板的比例从 7.7% 涨到 52%</strong><br> | 论文：2610.00831（Nokia Sunnyvale + 腾讯混元）|
+| <strong>jev-visual</strong>| Qwen3.5-0.8B-4bit（Apple Silicon，MLX）| 否（无训练无校准）| 64 决策独立 vs 共享评分中位 37.30s→2.40s；生成 JSON 在 4/16/64 决策下未通过完整 schema| <strong>只算旁证、不算质量证据</strong>：在苹果芯片上只跑到早期 demo（输出的 JSON 格式都不完整），能证明“多个问题共用一次图像特征能省约 15 倍时间”，但别拿它当“效果好不好”的证据| github.com/hr98w/jev-visual|
+| <strong>Visual Jev</strong>| Qwen3-VL-4B-Instruct| 是（含专用 typed head 对照）| 独立串行 50.7ms/题 → 批量不共享前缀 19.3ms（2.6×）→ 共享前缀+同批 5.7ms/题（176 Q/s，相对串行 8.9×）| <strong>全生态唯一把两个提速来源分开测</strong>：<strong>“一次处理多个问题”和“复用算过的部分”各值多少，结论是两样都得要（正交）</strong>；还严谨证明：专门加个打分头并不比直接读模型原分数更准（macro 0.761 vs 0.761）| 论文:2609.25845|
+| <strong>PixelJev</strong>| Qwen3.5-VL 2B/4B| 混合（frozen / 语言侧 LoRA / held-out 温度校准三阶段分离）| Pets frozen 2B 60.13% → 64-shot adapted 92.40%（+32.3pp）| <strong>把“看图做决定”定义成一套标准合同</strong>（图+运行时的选项清单+程序返回稳定 ID）；严谨证明效果提升<strong>全来自小适配器（LoRA）、“换读出方式”贡献是 0</strong>| 论文:2609.29283（南大/MSRA）|
 | <strong>PlayJev</strong>| Qwen3.5-0.8B-Base（全量微调 + 3 轮 DAgger，共 2,166,984 条决策）| 是| H200 上 43ms/步；mean vs teacher 归一化 0.57（10 款 HTML5 游戏）| <strong>最激进</strong>：不告诉它游戏名、不喂文字，只看一帧画面就直接输出该按哪个键；但只在 10 款 HTML5 小游戏上测过| github.com/OmniJev/PlayJev|
 
 - <strong>路线小结</strong>：“共享前缀算一次”在视觉域比文本域更值钱——<strong>图像编码是视觉管道里最贵的部分</strong>，
@@ -1270,12 +1270,12 @@ Jev 发布（2026-09-15）到本报告（材料截止2026-10-19）的一个多�
 
 | 仓库| 部署载体| 关键指标| 亮点 / 教训| 来源|
 |---|---|---|---|---|
-| <strong>laya-mlx</strong>| Laya 权重的 Apple MLX 原生运行时（零 PyTorch）| M3 Max 单短问题 P50：421M 英文 13.42ms、322M 多语 7.39ms；<br>    峰值分配 943.6/687.6 MiB| <strong>最值得抄的运维细节——防"过度自信"</strong>：上游给的温度会把"硬币两面"都报成"几乎确定"，运行时把它钳回安全区间（[0.5,5.0]），还逐个警告你每个被钳的桶| github.com/mizorewww/laya-mlx<br> |
-| <strong>laya-coreml</strong>| Laya 的 Core ML / Neural Engine 端口| M3 Max 单短多语 P50 4.98ms / P95 5.31ms；每决策系统能耗 0.154J（较编译 MLX FP16 好 2.78×）| <strong>在苹果神经引擎上又快又省电</strong>（每个决策能耗好 2.78 倍）；<strong>坑</strong>：硬件只认 96 个 token，长文要 91.7ms——作者自己用反例说明"短文的快别外推"| github.com/mizorewww/laya-coreml|
-| <strong>receptron/laya</strong>| 单个 ONNX 图，Node.js/TypeScript 直接 import（零 Python）| Apple-silicon CPU 三问题热身后约 140ms| <strong>导成一个文件、Node.js 直接用、不用 Python</strong>；导出时打印"和原版差约 1e-5"当作转换质量的签名，输出和 Python 版四位小数一致| github.com/receptron/laya|
+| <strong>laya-mlx</strong>| Laya 权重的 Apple MLX 原生运行时（零 PyTorch）| M3 Max 单短问题 P50：421M 英文 13.42ms、322M 多语 7.39ms；<br>    峰值分配 943.6/687.6 MiB| <strong>最值得抄的运维细节——防“过度自信”</strong>：上游给的温度会把“硬币两面”都报成“几乎确定”，运行时把它钳回安全区间（[0.5,5.0]），还逐个警告你每个被钳的桶| github.com/mizorewww/laya-mlx<br> |
+| <strong>laya-coreml</strong>| Laya 的 Core ML / Neural Engine 端口| M3 Max 单短多语 P50 4.98ms / P95 5.31ms；每决策系统能耗 0.154J（较编译 MLX FP16 好 2.78×）| <strong>在苹果神经引擎上又快又省电</strong>（每个决策能耗好 2.78 倍）；<strong>坑</strong>：硬件只认 96 个 token，长文要 91.7ms——作者自己用反例说明“短文的快别外推”| github.com/mizorewww/laya-coreml|
+| <strong>receptron/laya</strong>| 单个 ONNX 图，Node.js/TypeScript 直接 import（零 Python）| Apple-silicon CPU 三问题热身后约 140ms| <strong>导成一个文件、Node.js 直接用、不用 Python</strong>；导出时打印“和原版差约 1e-5”当作转换质量的签名，输出和 Python 版四位小数一致| github.com/receptron/laya|
 | <strong>openjev-sglang</strong>| Qwen3.6-35B-A3B 跑 SGLang 0.5.19 Rust 前端、单容器一张 B200 prefill-only 端点| —| <strong>已是历史</strong>：README 顶部自己写明这是早期实验、已被 SGLang 官方原生决策端点取代，只当参考| github.com/ekzhang/openjev-sglang|
-| <strong>open-spark-jev</strong>| DGX Spark 完整栈（数据工厂 → SFT → NVFP4 量化 → 本地 API），Qwen3.5-4B+LoRA| vLLM bf16 p50 74.9ms、NVFP4 53.3ms| <strong>诚实负面样本</strong>：自己试了两种 RLCD 路线、两次都变差、没好意思发模型——说明"RLCD 复现还没稳定赚钱"| github.com/abhishek085/open-spark-jev|
-| <strong>daf-jev</strong>| 应用侧适配层：wire 合同 + provider 注册表（jev/jeff/kev/localjev/openthai-systemone/openrouter）| —| <strong>"接线"样板</strong>：一个标准接口背后可以接 Jev/kev 等好几个后端，自带置信门槛、熔断这些生产保护；也揭开了生态里各种别名到底是哪个| github.com/docxology/daf-jev|
+| <strong>open-spark-jev</strong>| DGX Spark 完整栈（数据工厂 → SFT → NVFP4 量化 → 本地 API），Qwen3.5-4B+LoRA| vLLM bf16 p50 74.9ms、NVFP4 53.3ms| <strong>诚实负面样本</strong>：自己试了两种 RLCD 路线、两次都变差、没好意思发模型——说明“RLCD 复现还没稳定赚钱”| github.com/abhishek085/open-spark-jev|
+| <strong>daf-jev</strong>| 应用侧适配层：wire 合同 + provider 注册表（jev/jeff/kev/localjev/openthai-systemone/openrouter）| —| <strong>“接线”样板</strong>：一个标准接口背后可以接 Jev/kev 等好几个后端，自带置信门槛、熔断这些生产保护；也揭开了生态里各种别名到底是哪个| github.com/docxology/daf-jev|
 | <strong>llm-typesafe</strong>| Simon Willison 的 llm CLI 单文件插件| —| <strong>最省事的上手方式</strong>：一个单文件插件，让 llm 命令行工具直接用上 Jev| github.com/simonw/llm-typesafe|
 
 - 总结&评论：
@@ -1361,7 +1361,7 @@ Jev 发布（2026-09-15）到本报告（材料截止2026-10-19）的一个多�
 
 | 仓库| 用途| 关键信息| 来源|
 |---|---|---|---|
-| <strong>hermes-jev-skills</strong>| 将 Jev 封装为 agent skills，让 agent 在分支点调 typed decision 而非自由文本<br> | MIT，1,013星，9 天 +25%（消费层增长最快）<br>    <strong>把 Jev 包成 agent 的"技能"</strong>：让 agent 在岔路口调用它做判断、而不是自己乱写文本；是消费层里涨得最快的| github.com/kerpopule/hermes-jev-skills|
+| <strong>hermes-jev-skills</strong>| 将 Jev 封装为 agent skills，让 agent 在分支点调 typed decision 而非自由文本<br> | MIT，1,013星，9 天 +25%（消费层增长最快）<br>    <strong>把 Jev 包成 agent 的“技能”</strong>：让 agent 在岔路口调用它做判断、而不是自己乱写文本；是消费层里涨得最快的| github.com/kerpopule/hermes-jev-skills|
 | <strong>QuantDinger</strong>| 交易操作系统，将 Jev 接入 live/paper trading| Apache-2.0 后端，12,435星（stars 最高的 Jev 集成项目，<strong>非复现模型</strong>）；专设 legal notice 节声明不提供投资建议、live trading 默认 paper-only 需双重授权| github.com/OpenByteInc/QuantDinger|
 | <strong>llm-typesafe</strong>| llm CLI 单文件插件<br> | Apache-2.0，19★，最轻入口| github.com/simonw/llm-typesafe|
 | <strong>daf-jev</strong>| provider 注册表 + confidence gate + 熔断 + 贝叶斯网| MIT，6★，“多后端路由”样板| github.com/docxology/daf-jev|
@@ -2915,7 +2915,7 @@ Jev 发布后两周内，评测工作沿四个目标独立生长：<strong>测�
 
 JevBench 由社区独立运营，README 明示不隶属、不被 TypeSafe AI 背书，是包含数据集、冻结评分代码、历史快照与实时榜单的完整工程体系。
 
-JevBench 无对应 arXiv 论文，纯工程基准，被生态内多数项目以 adapter 方式对接，是引用最广的通用基准。其比较好的方面包括：题目冻结并哈希、修订日志明确标注 "冻结后题目与答案永不更改"、v1.2.3 公开修正三处 cost 计算错误且强调不改排名。
+JevBench 无对应 arXiv 论文，纯工程基准，被生态内多数项目以 adapter 方式对接，是引用最广的通用基准。其比较好的方面包括：题目冻结并哈希、修订日志明确标注 “冻结后题目与答案永不更改”、v1.2.3 公开修正三处 cost 计算错误且强调不改排名。
 
 下面进行详细介绍。
 
@@ -3057,7 +3057,7 @@ JevBench 无对应 arXiv 论文，纯工程基准，被生态内多数项目以 
 
 反常发现：<strong>Jev 在 MMLU 计算密集科目上准确率反而更高（聚合 94.3% vs 其他科目 91.3%），与两个对照模型方向相反</strong>
 
-- 作者通过选项旋转与撤题两轮探针排除了浅层记忆，但明确承认无法区分 "训练见过真题" 与 "真能单步解题"；
+- 作者通过选项旋转与撤题两轮探针排除了浅层记忆，但明确承认无法区分 “训练见过真题” 与 “真能单步解题”；
 
 - 建议对老牌英文基准结果保持警惕 ——因为存在训练记忆的问题；
 
@@ -3087,7 +3087,7 @@ JevBench 无对应 arXiv 论文，纯工程基准，被生态内多数项目以 
 
 |指标|度量目标|适用边界与陷阱|
 |---|---|---|
-|准确率 Acc|argmax 选对比例|只评 "选谁"，对概率数值不敏感；<br>饱和测试上的打平无信息量|
+|准确率 Acc|argmax 选对比例|只评 “选谁”，对概率数值不敏感；<br>饱和测试上的打平无信息量|
 |ECE（15 等宽 bin）|置信度与正确率的系统偏差|仅评 top-label 置信校准；<br>测不出每个选项概率的数值含义，也测不出跨原语一致性|
 |Brier 得分|(q−c)²，同时惩罚错误与过度自信|将准确率与校准压缩为单一标量；<br>是评分规则 RL 的核心零件，但平均化改善不保证决策改善|
 |AUROC|概率区分正负类的排序能力（阈值无关）|排序好 ≠ 阈值指标好：GoEmotions AUROC 0.873 但多标签 Noul 阈值 F1 很差|
@@ -3101,7 +3101,7 @@ JevBench 无对应 arXiv 论文，纯工程基准，被生态内多数项目以 
 
 ### 7.2.2、Sys1Cal-v1：逐点概率真值与第三真值修复
 
-论文 2609.35342《Jev thinks "I don't know", but doesn't say it: Introducing Sys1Cal-v1 Dataset for Probability Calibration》指出了当前的评测盲区：现有基准仅测 top-label 置信校准，不测 P (A) 数值本身的正确性，因为只有 realized label 而无逐点真值分布。
+论文 2609.35342《Jev thinks “I don't know”, but doesn't say it: Introducing Sys1Cal-v1 Dataset for Probability Calibration》指出了当前的评测盲区：现有基准仅测 top-label 置信校准，不测 P (A) 数值本身的正确性，因为只有 realized label 而无逐点真值分布。
 
 > 简单来讲，<strong>realized label 是单个样本的“最终对错结果”，逐点真值分布是单个样本的“真实概率数值”；</strong>
 > 
@@ -3212,9 +3212,9 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 
 ## 7.3、概率一致性与公理评测
 
-校准是跨样本的平均性质：报 p 的事件长期以 p 频率发生。但它不要求同一 case 上逻辑相关问题逐项自洽。违反概率公理的模型在 pipeline 中表现为 "动作取决于提问措辞"。
+校准是跨样本的平均性质：报 p 的事件长期以 p 频率发生。但它不要求同一 case 上逻辑相关问题逐项自洽。违反概率公理的模型在 pipeline 中表现为 “动作取决于提问措辞”。
 
-> <strong>一个模型可以给"claim is supported" 0.7、同时给"claim is not supported" 0.6，这违反 Kolmogorov 补事件公理，在 pipeline 里表现为"动作取决于正面还是负面措辞"！</strong>
+> <strong>一个模型可以给“claim is supported” 0.7、同时给“claim is not supported” 0.6，这违反 Kolmogorov 补事件公理，在 pipeline 里表现为“动作取决于正面还是负面措辞”！</strong>
 > 
 > 
 
@@ -3258,7 +3258,7 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 
 ### 7.3.2、层级相干性（arXiv:2609.33971）
 
-论文2609.33971《Do System One Decisions Add Up? A Study of Probabilistic Coherence》测试了另一类相干性：同一决策先分粗类再选细类，是否满足"粗类概率 = 其细类概率之和"；
+论文2609.33971《Do System One Decisions Add Up? A Study of Probabilistic Coherence》测试了另一类相干性：同一决策先分粗类再选细类，是否满足“粗类概率 = 其细类概率之和”；
 
 - 本质是把前面 7 个恒等式里的“划分可加性（Partition additivity）”放到真实的两级分类任务中做落地验证；
 
@@ -3307,7 +3307,7 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 
 ### 7.3.3、概率契约与跨接口决策后果（arXiv:2609.37470）
 
-论文 2609.37470《Probability Contracts: Accuracy, Coherence, and Decisions Across LLM Interfaces》把评测推到"有精确后验真值"的受控有限世界 —— 构造了一套“真实后验概率完全已知”的受控环境，同时度量三个经常被混淆的目标：<strong>数值精度 accuracy（离真后验多近）、内部一致性 coherence（跨等价表示是否自洽）、最终决策价值 decision value（按它动作损失多少）</strong>，把 “违反公理” 从抽象数学问题落地成了 “会不会导致业务动作出错” 的工程问题，具体来讲：
+论文 2609.37470《Probability Contracts: Accuracy, Coherence, and Decisions Across LLM Interfaces》把评测推到“有精确后验真值”的受控有限世界 —— 构造了一套“真实后验概率完全已知”的受控环境，同时度量三个经常被混淆的目标：<strong>数值精度 accuracy（离真后验多近）、内部一致性 coherence（跨等价表示是否自洽）、最终决策价值 decision value（按它动作损失多少）</strong>，把 “违反公理” 从抽象数学问题落地成了 “会不会导致业务动作出错” 的工程问题，具体来讲：
 
 - 普通评测基准只有 “对 / 错” 标签（realized label），只能算 ECE 这种跨样本平均校准，测不出单个样本的概率数值本身准不准；
 
@@ -3339,7 +3339,7 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 
   - <strong>本质原因</strong>：Jev 的不同原语（Choice/Noul/Score）有各自独立的概率语义，不是同一个概率的不同格式包装 —— <strong>这和 7.2.2 Sys1Cal 里“三原语 OVL 差异巨大”的结论完全呼应。</strong>
 
-- <strong>精度序与一致性序可反转</strong>：一致性残差只暴露 "可证部分错误"，共享错误须有真值才能发现
+- <strong>精度序与一致性序可反转</strong>：一致性残差只暴露 “可证部分错误”，共享错误须有真值才能发现
 
   - 两个指标：一致性残差、TV距离
 
@@ -3420,7 +3420,7 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 |<strong>RLCDAlignBench</strong>|arXiv:2609.29429|对齐失效检测基准|10 类失效 × 44 基准 × 5 个 ≤7B 模型7193 标注实例<br>> 将答案作为概率分布读取 vs 作为 argmax 决策读取差异显著<br>> <br>> |零样本检测中位 AUROC 0.886，25/31 基准击败 TF-IDF 与长度基线；<br>相对 TF-IDF +0.132 AUROC，代价约 63×；<br>概率分布读取（SCORE soft）优于 argmax 读取（CHOICE）|目标模型均为小开源；数据 gated|
 |<strong>jev-position-test</strong>|imaddde867 仓库|选项顺序探针|n=6 单克隆<br>|开源克隆选项重排可造成严重翻转，托管 Jev 36/36 标签一致；<br>提供十分钟自检法(换排列看答案动不动）|样本量极小，仅作方法演示，不可外推|
 |<strong>scientific-decision-eval</strong>|bydeng01 仓库|传导式评测|20 组 / 40 题 / 13 模型<br>|单格错误可放大为下游结论错误；<br>发布即提供 sha256 清单与无网络复现命令;|开发集结果，不证明泛化|
-|<strong>System1-Arena</strong>|arXiv:2610.21244|闭环 agent 评测|92k 题 / 105 任务 / 138 闭环环境 30 个模型<br>> 非 agentic 侧对照：Jev 单步准确率与 Vega-27B、GPT-6 Luna 相当，Brier 更优、延迟约 1/4<br>> <br>> |<strong>step acc 不预测闭环成功率</strong>：step acc 同为 67.8% 的三个模型，闭环成功率 26.5% / 17.4% / 5.7%；<br>≤4B 小 System-1 闭环成功率 ≤3.1%；<br><strong>直接证伪 "小 System-1 可直接做 agent 动作" 的设想</strong>|单实验室产出，待第三方复现|
+|<strong>System1-Arena</strong>|arXiv:2610.21244|闭环 agent 评测|92k 题 / 105 任务 / 138 闭环环境 30 个模型<br>> 非 agentic 侧对照：Jev 单步准确率与 Vega-27B、GPT-6 Luna 相当，Brier 更优、延迟约 1/4<br>> <br>> |<strong>step acc 不预测闭环成功率</strong>：step acc 同为 67.8% 的三个模型，闭环成功率 26.5% / 17.4% / 5.7%；<br>≤4B 小 System-1 闭环成功率 ≤3.1%；<br><strong>直接证伪 “小 System-1 可直接做 agent 动作” 的设想</strong>|单实验室产出，待第三方复现|
 |<strong>AgentDecisionBench</strong>|arXiv:2610.21412|三层级 agent 评测|在 agent shadow 轨迹上逐点拟合阈值；<br>评测分 L1（孤立模型题）/ L2（带回退级联）/ L3（完整 agent 任务）三层<br>|核心结论：<strong>孤立基准高分不迁移到 agent 闭环</strong><br>- L1 层模型差异仅 5.1pp，L3 层拉到 57.5pp；<br>- must-ask 状态是关键失败点（Jev 仅 58.3%）；<br>> <strong>L1/L2/L3 三层框架可复用</strong><br>> <br>> |自建环境|
 
 > 注意：
@@ -3485,7 +3485,7 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 |4|检查点 / 对照 / 指标选择在开 test 前确定并写入报告|TDM 审计后验设计|
 |5|报 case-level bootstrap CI，<strong>无 CI 的小幅提升不可采信</strong>|统计纪律底线|
 |6|固定种子、数据 revision、运行时版本；<strong>付费 API 加预算护栏</strong>|Bonn 缓存机制|
-|7|区分 "与教师一致" 与 "真实正确"|蒸馏基准上限由教师决定|
+|7|区分 “与教师一致” 与 “真实正确”|蒸馏基准上限由教师决定|
 |8|概率按原语分别报告|三原语校准质量不一致|
 |9|latency 报缓存前后|TDM C4|
 |10|公开 / 密封榜准确率差 \>25pp 扣减评分|JevBench 防过拟合机制|
@@ -3514,11 +3514,11 @@ Sys1Cal-v1 的做法是：<strong>不用真实世界的样本，用程序生成�
 
 - <strong>第三方复现的差异</strong>：
 
-  - Bonn 测出的 Choice ECE 0.028 与官方 "校准概率" 主张方向一致，是少有的独立正面证据；
+  - Bonn 测出的 Choice ECE 0.028 与官方 “校准概率” 主张方向一致，是少有的独立正面证据；
 
   - 但同时发现 <strong>MMLU 反常、多标签过预测、AGB-DE 弱项、rubric 打分被 Qwen 追平等</strong>不在官方说法中的结论；
 
-  - TDM 审计进一步发现难任务上 Jev 反而落后，<strong>"打平" 多发生在饱和测试上</strong>；
+  - TDM 审计进一步发现难任务上 Jev 反而落后，<strong>“打平” 多发生在饱和测试上</strong>；
 
 如下为整体对照参考，<strong>整体上官方说法回答的是“快不快、便宜不便宜”（量级方向在多源验证上一致），而第三方评测回答的则是“准不准、校准好不好、难任务上行不行”（结论分层，有支持有保留）</strong>：
 
@@ -4835,7 +4835,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
 “零样本读出/开箱即用” 得到的是给定选项下的条件分数，而非经过校准的置信度，这一点已得到范式提出方与多项独立研究的共同确认。
 
-- <strong>SemIf 明示返回概率"conditional on the supplied options"，须在将做决策的负载上自行校准验证。</strong>
+- <strong>SemIf 明示返回概率“conditional on the supplied options”，须在将做决策的负载上自行校准验证。</strong>
 
 - 零样本读出的未校准特性在小基座上表现尤为明显：Qwen3-0.6B 模型零样本下 JevBench 准确率仅 56.7%，ECE 高达 0.278，初始交叉熵甚至高于均匀随机水平【<strong>arXiv:2610.02076</strong>】。
 
@@ -4845,7 +4845,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
   > <strong>LLM2Jev 用纯意图数据（95,461 例）把 4B 训了一整个 epoch，in-distribution dev loss 从 0.65 单调降到 0.002，JevBench 却从 81.4 掉到 76.2，且 ECE 从 0.057 升到 0.116（错误答案平均置信 0.60→0.73）——in-domain 拟合越好、OOD 校准越差；</strong>
   > 
-  > <strong>这证明"判别训练"与"校准"是两个目标，不能靠把前者拟合得更狠来顺带拿到后者；</strong>
+  > <strong>这证明“判别训练”与“校准”是两个目标，不能靠把前者拟合得更狠来顺带拿到后者；</strong>
   > 
   > 
 
@@ -4890,7 +4890,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
 - 更细粒度的实证显示，混合计算的整体 ECE 可能掩盖各子任务的欠校准问题：【<strong>2609.29429 §4.4</strong>】研究中整体 ECE 为 0.047 看似校准良好，但单基准中位 ECE 达 0.168，24/31 的基准超过零分布 95 分位线。<strong>因此校准指标必须按数据子集分别报告，混合单一分数会掩盖关键失效模式。</strong>
 
-  > <strong>即 pooled 校准可能掩盖每个子任务上的欠校准——这与温度缩放"全局一个 T 对异构负载不够"是同一个教训在评测侧的镜像：校准数字必须按数据子集分别报告，混合成单一分数会掩盖致命模式。</strong>
+  > <strong>即 pooled 校准可能掩盖每个子任务上的欠校准——这与温度缩放“全局一个 T 对异构负载不够”是同一个教训在评测侧的镜像：校准数字必须按数据子集分别报告，混合成单一分数会掩盖致命模式。</strong>
   > 
   > 
 
@@ -4915,9 +4915,9 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
 - 证据列表：
 
-| 立场：零训练"够用"| 立场：零训练"不够用"|
+| 立场：零训练“够用”| 立场：零训练“不够用”|
 |---|---|
-| 冻结 4B 开箱 81.4% JevBench、ECE 0.057，与同基座微调打平【arXiv:2610.02076】；<br>    SemIf 同负载自报平衡准确率 0.813【github.com/TheoLeeCJ/SemIf-OpenJev】| SemIf 自己声明概率"conditional on the supplied options"、须在负载上自行校准，旧版逐字写作 "uncalibrated as decision confidence"<br>    【github.com/TheoLeeCJ/SemIf-OpenJev】|
+| 冻结 4B 开箱 81.4% JevBench、ECE 0.057，与同基座微调打平【arXiv:2610.02076】；<br>    SemIf 同负载自报平衡准确率 0.813【github.com/TheoLeeCJ/SemIf-OpenJev】| SemIf 自己声明概率“conditional on the supplied options”、须在负载上自行校准，旧版逐字写作 “uncalibrated as decision confidence”<br>    【github.com/TheoLeeCJ/SemIf-OpenJev】|
 | 微调在强基座（4B）上全参无净收益（76.2–80.5 vs 开箱 81.4），只有 LoRA + 紧 KL anchor 能 +2.6<br>    【arXiv:2610.02076】| 小基座（0.6B）冻结即崩（56.7%/ECE 0.278），必须靠微调把 Banking77 从 22.2% 拉到 59.8%<br>    【arXiv:2610.02076】|
 
 - <strong>“足够可用” 立场</strong>：强基座（4B 级）零样本下准确率已与同基座微调模型持平，且全参数微调无净收益，仅 LoRA 配合紧 KL 锚定可带来小幅提升；在常规二值判断任务上，零训练读出的准确率与性价比已得到广泛验证。
@@ -4942,7 +4942,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
 - 强化学习收窄采样分布而非扩展能力上限的机制<strong>【来自GRPO原文】</strong>，为该现象提供了潜在解释：分布内分布收窄使置信度更集中于正确答案，分布外则因能力未提升而过度自信。
 
-  > GRPO 原文给出的机制解释是 RL"收窄分布（Maj@K 升、Pass@K 不动）而非增强能力"【论文 2402.03300 Fig.7】，一定程度上为这个争议提供了机制注解：
+  > GRPO 原文给出的机制解释是 RL“收窄分布（Maj@K 升、Pass@K 不动）而非增强能力”【论文 2402.03300 Fig.7】，一定程度上为这个争议提供了机制注解：
   > 
   > ![fig-46](figures/fig-46.png)
   > 
@@ -4958,7 +4958,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
   > 
   > - github.com/abhishek085/open-spark-jev 与 arXiv:2609.37647 的方法论批评
   > 
-  > - SemIf 零训练 = 官方 JevBench 98%（73.1/74.4）"在 SemIf 当前 README 中<strong>并不存在</strong>——它是第三方评测板 thejevai 的 mrjev（未纳入本报告精读池）的转引结果，非项目自测；
+  > - SemIf 零训练 = 官方 JevBench 98%（73.1/74.4）“在 SemIf 当前 README 中<strong>并不存在</strong>——它是第三方评测板 thejevai 的 mrjev（未纳入本报告精读池）的转引结果，非项目自测”；
   > 
   > - arXiv:2610.02076 的未来工作部分，社区模型在 JevBench 密封 308 条上普遍只有 28–38%，与公开档 80%+ 形成断层，提示 held-out 协议本身需要改进
   > 
@@ -4980,7 +4980,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
 - <strong>另一方观点</strong>：主流开源实现均明确声明为 “独立实现，不对官方内部训练算法做断言”，将 “复现 RLCD” 降级为 “基于公开数学内核的工作版实现”，本质是对争议的回避而非解决。
 
-  > 证据：OpenJev-RLCD 明确声明"独立实现，不对 Jev 内部训练算法做任何断言"
+  > 证据：OpenJev-RLCD 明确声明“独立实现，不对 Jev 内部训练算法做任何断言”
   > 
   > 
 
@@ -4992,7 +4992,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 
 - 证据列表：
 
-| 立场：零训练读出派（"读出协议已够"）| 立场：decision-native 派（"架构要原生设计"）|
+| 立场：零训练读出派（“读出协议已够”）| 立场：decision-native 派（“架构要原生设计”）|
 |---|---|
 | 冻结 4B LLM 读字母 logits 即 81.4% JevBench【见争议1】；<br>    Inner Jev 加 rank-32 LoRA 31B 84.4 反超闭源 Jev 80.1（arXiv:2610.17205）——能力来自基座与轻量微调，不需要为决策单建架构| Jeva（arXiv:2610.18773）用共享 backbone 独立编码 + 紧凑决策 block + coverage gate，把置换不变、null-aware、可缓存做成架构闭式性质（600 题 0 flip、null AUROC 98.66%、决策栈仅 13.37M 参数）—— 论文论证独立 option 打分在数学上不能逆转两候选偏好（其式 2），flat softmax 被 log K 污染，这些缺陷事后去偏修不掉|
 
@@ -5082,7 +5082,7 @@ Syntheme 团队的大规模实验（arXiv:2610.01006，约 57.5 万次调用）�
 > 
 > 
 
-先看一个时间线概览，<strong>看清"底座"与"三支线"在时间上如何错开的：</strong>
+先看一个时间线概览，<strong>看清“底座”与“三支线”在时间上如何错开的：</strong>
 
 |时间|事件|所属线|
 |---|---|---|
@@ -5189,7 +5189,7 @@ Kadavath 的工作属于 “生成后自评” 模式，后续开源工作将其
 
 > <strong>定位：</strong>
 > 
-> - <strong>这条线的内在逻辑：Kadavath 证明了"校准信号存在于模型内部、可被读出"，而开源社区则证明"读出不需要训练就能拿到不错的准确率"。在商业产品侧 Jev 则把"读出"做成一等公民的产品接口。</strong>
+> - <strong>这条线的内在逻辑：Kadavath 证明了“校准信号存在于模型内部、可被读出”，而开源社区则证明“读出不需要训练就能拿到不错的准确率”。在商业产品侧 Jev 则把“读出”做成一等公民的产品接口。</strong>
 > 
 > - <strong>它与支线三（把校准训练进模型）是互补的：一个走读出，一个走训练。</strong>
 > 
@@ -5209,7 +5209,7 @@ Kadavath 的工作属于 “生成后自评” 模式，后续开源工作将其
 
 > 说明：
 > 
-> - <strong>因为它只优化校准项、没有准确性提升的收益。这避开了 RLCR 后来证明的"无界评分规则 + 准确性收益会产生奖励劫持"问题，但代价就是答案能力完全靠基座模型，RL 不参与提升答案。</strong>
+> - <strong>因为它只优化校准项、没有准确性提升的收益。这避开了 RLCR 后来证明的“无界评分规则 + 准确性收益会产生奖励劫持”问题，但代价就是答案能力完全靠基座模型，RL 不参与提升答案。</strong>
 > 
 > ![fig-48](figures/fig-48.png)
 > 
@@ -5396,7 +5396,7 @@ System-1 决策模型的技术演进呈现 “一个底座 + 三条并行支线�
 
   - 在可读出类任务上，Jev 的错误检测 AUROC 可达 0.73–0.88，但在无参考的自由文本评估任务（“对错分离”任务上）上仅为 0.498，接近随机水平，此时置信度门控完全失效【Jev-as-a-Judge，arXiv:2609.26550】。
 
-  - 因此，实践中在上线前必须在目标任务上验证 AUROC 有效性，不能默认置信度具备错误区分能力，它决定"置信度门控"这件事是否成立。
+  - 因此，实践中在上线前必须在目标任务上验证 AUROC 有效性，不能默认置信度具备错误区分能力，它决定“置信度门控”这件事是否成立。
 
 ---
 
@@ -5574,7 +5574,7 @@ System-1 决策模型的技术演进呈现 “一个底座 + 三条并行支线�
 
   - 【<strong>2609.26550</strong>】在“<strong>reference-free prose</strong>”评估任务上错误检测 AUROC 接近 0.5，决策模型的置信度不具备路由价值，级联只会增加额外调用成本。
 
-  - 另外，<strong>TypeSafe 官方自己的建议也是"算术交给代码"，因此相关对数学/代数/代码类 BIG-bench 任务【rXiv:2609.37647，§3.2】的评测本次调研并未纳入；</strong>
+  - 另外，<strong>TypeSafe 官方自己的建议也是“算术交给代码”，因此相关对数学/代数/代码类 BIG-bench 任务【rXiv:2609.37647，§3.2】的评测本次调研并未纳入；</strong>
 
 需要注意，级联的两种实用拓扑结构：
 
@@ -5779,9 +5779,9 @@ LLM 路由器是决策模型的一个子场景，专门负责在多个下游模�
 
 > 背景扩展：
 > 
-> - Lin、Hilton 与 Evans（2022）最早系统显示指令微调模型"用话表达不确定性"（如"我有 90% 把握"）在数值上并不好校准，且随训练而退化【arXiv:2205.14334】；Tian、Mitchell、Zhou 等（2023）进一步给出"Just Ask for Calibration"的成套策略——通过追问式模板、自一致性与 few-shot 采样把 RLHF 后模型的 verbalized confidence 拉到可用校准，证明 verbalized confidence <strong>可被工程改善但不天然可信</strong>【转引，arXiv:2305.14975】。
+> - Lin、Hilton 与 Evans（2022）最早系统显示指令微调模型“用话表达不确定性”（如“我有 90% 把握”）在数值上并不好校准，且随训练而退化【arXiv:2205.14334】；Tian、Mitchell、Zhou 等（2023）进一步给出“Just Ask for Calibration”的成套策略——通过追问式模板、自一致性与 few-shot 采样把 RLHF 后模型的 verbalized confidence 拉到可用校准，证明 verbalized confidence <strong>可被工程改善但不天然可信</strong>【转引，arXiv:2305.14975】。
 > 
-> - 本报告前述 8.2 置信度级联与 12.1.2 影子评估的方法论，本质就是"不信任 verbalized confidence、要求结构化可消费概率"这一立场的工程化。
+> - 本报告前述 8.2 置信度级联与 12.1.2 影子评估的方法论，本质就是“不信任 verbalized confidence、要求结构化可消费概率”这一立场的工程化。
 > 
 > 
 
@@ -6201,7 +6201,7 @@ $\mathbb{E}_y[\mathrm{BS}(q,y)]=\underbrace{\sum_k(q_k-p_k)^2}_{\text{校准偏�
 
 第一项严格凸且零点唯一，第二项与报告分布无关。因此多分类场景下，期望 Brier 得分同样在 $q=p$ 处取得唯一最小值。
 
-<strong>分解的学术含义</strong>：期望 Brier 得分同时刻画了 “报告概率与经验频率的偏差（校准）” 与 “预测的极端程度（锐度）”，即Brier 可拆为"校准项（报告概率与经验频率的偏差）+ 锐度项（预测是否敢给极端值）"，可同时惩罚预测错误与过度自信，因此成为校准导向强化学习的核心奖励组件【2503.02623、2507.16806】。
+<strong>分解的学术含义</strong>：期望 Brier 得分同时刻画了 “报告概率与经验频率的偏差（校准）” 与 “预测的极端程度（锐度）”，即Brier 可拆为“校准项（报告概率与经验频率的偏差）+ 锐度项（预测是否敢给极端值）”，可同时惩罚预测错误与过度自信，因此成为校准导向强化学习的核心奖励组件【2503.02623、2507.16806】。
 
 ---
 
@@ -6215,13 +6215,13 @@ RLCR 奖励函数【2507.16806】形式为： $R_{\mathrm{RLCR}}=\mathbb{1}[\tex
 
   > 定义 $W(p)=\lambda p-[pS(p,1)+(1-p)S(p,0)]$（把 $q=p$ 代入后的校准最优期望奖励）。用 Savage–Dawid 表示 $S'(p,1)=-(1-p)\omega(p))、(S'(p,0)=p\omega(p)$，可得$W'(p)=\lambda-[S(p,1)-S(p,0)]$；
   > 
-  > - W 关于 p 单调（即"已校准预测越可能对、期望奖励越高"）的充分条件是 $\max_p[S(p,1)-S(p,0)]\le\lambda$
+  > - W 关于 p 单调（即“已校准预测越可能对、期望奖励越高”）的充分条件是 $\max_p[S(p,1)-S(p,0)]\le\lambda$
   > 
   > - <strong>为什么必须有界</strong>：
   > 
   > - 对 Brier，$S(p,1)-S(p,0)=1-2p$，其最大值为 1，故 $\lambda=1$ 恰好满足——这就是 RLCR 选 Brier 的数学原因。
   > 
-  > - 对对数评分，$S(p,1)-S(p,0)=\log\frac{1-p}{p}$ 在 $p\to0$ 时无界，任何有限 $\lambda$ 都存在 $p_y<p_y'$ 但 $W(p_y)>W(p_y')$ 的区域：<strong>策略因此偏好"更没把握的答案"，即故意答错并报 0 置信度来获取校准奖励</strong>。
+  > - 对对数评分，$S(p,1)-S(p,0)=\log\frac{1-p}{p}$ 在 $p\to0$ 时无界，任何有限 $\lambda$ 都存在 $p_y<p_y'$ 但 $W(p_y)>W(p_y')$ 的区域：<strong>策略因此偏好“更没把握的答案”，即故意答错并报 0 置信度来获取校准奖励</strong>。
   > 
   > 
 
@@ -6251,7 +6251,7 @@ RLCD 家族统一采用 GRPO（组相对策略优化，DeepSeekMath, arXiv:2402.
 
 优势仅在同一题目的 $G$ 个输出内部归一化，相当于以组均值为基线：由样本难度引入的共享分量在组内相消，策略只需学习"同一题下哪些回答相对更优"。
 
-另一个值得注意的区别是 KL 散度的处理方式：PPO 将 KL 惩罚以奖励塑形的形式混入奖励信号，而 GRPO 将其作为显式正则项直接加入损失（原实现取 $\beta=0.04$）。二者的系统性对比如下表所示。
+另一处差异在于 KL 散度的处理方式：PPO 将 KL 惩罚以奖励塑形的形式混入奖励信号，而 GRPO 将其作为显式正则项直接加入损失（原实现取 $\beta=0.04$）。二者的系统性对比如下表所示。
 
 |维度|PPO|GRPO|
 |---|---|---|
@@ -6272,7 +6272,7 @@ RLCD 家族的奖励定义在最终答案的正确性上，因此均采用结果
 
 在保留 GRPO 训练框架的前提下，RLCD 家族对奖励与优势各引入一处改动：
 
-1. <strong>奖励函数替换</strong>：将 $r_i$ 由二元正确性替换为 RLCR 式的"正确性 + Brier 分数"组合（见 A.3 节），或直接采用严格恰当评分规则——Rewarding Doubt 即以对数评分作为奖励，并对答案施行两阶段冻结【2503.02623】；
+1. <strong>奖励函数替换</strong>：将 $r_i$ 由二元正确性替换为 RLCR 式的“正确性 + Brier 分数”组合（见 A.3 节），或直接采用严格恰当评分规则——Rewarding Doubt 即以对数评分作为奖励，并对答案施行两阶段冻结【2503.02623】；
 
 2. <strong>优势去标准化</strong>：RLCR 在实测中移除了优势中的标准差除法，即 $\hat A_i=R_i-\mathrm{mean}(\{R_j\})$；其原因在于，极端失校准的样本会显著放大组内方差，标准差归一化在这类样本上反而损害学习【2507.16806】。
 
