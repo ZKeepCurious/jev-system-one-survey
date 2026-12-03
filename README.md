@@ -5,7 +5,7 @@
 > 正文 14 章 + 附录 A–D，约 27 万字，52 张图，115 条参考文献，37 个开源实现的范式归类。
 > 证据核验至 2026-10-26（完整核验 2026-10-08）。
 > 
-> 在线阅读（按章分页、带章目录与公式渲染）：https://zzkeepcurious.github.io/jev-system-one-survey/
+> 在线阅读（按章分页、带章目录与公式渲染）：https://zkeepcurious.github.io/jev-system-one-survey/
 
 **一句话结论**：Jev 不是一个新的生成模型类别，而是一层“决策读出层”——对调用方声明的选项集合，单次前向直接读出带类型的概率分布，不生成任何文本。技术内核是把“校准”写进目标的严格适当评分规则；冻结的通用 LLM 经读出协议即可达到同型能力。
 
@@ -50,28 +50,28 @@ Scope: 14 chapters + appendices A–D, ~270k characters, 52 figures, 115 referen
 | ZimmyGao/openjev-rlcd | P3（两阶段） | Qwen3-1.7B reasoning | 温度缩放 T=1.4 |
 | appliedmachinelearning-lab/jev-benchmarking | 未训练（独立评测） | 对标 2609.37647 | — |
 
-全部 37 个仓库的范式组合、数据轴、校准参数见 [§6.2.2](https://zzkeepcurious.github.io/jev-system-one-survey/ch06.html)。
+全部 37 个仓库的范式组合、数据轴、校准参数见 [§6.2.2](https://zkeepcurious.github.io/jev-system-one-survey/ch06.html)。
 
 ## 目录
 
 | 章 | 内容 |
 |---|---|
-| [1 摘要与核心论点](https://zzkeepcurious.github.io/jev-system-one-survey/ch01.html) | 背景、五条核心判断、快速决策 |
-| [2 问题定义与基本概念](https://zzkeepcurious.github.io/jev-system-one-survey/ch02.html) | 为什么“生成”是决策的错误抽象、操作定义、术语 |
-| [3 校准机制与数学原理](https://zzkeepcurious.github.io/jev-system-one-survey/ch03.html) | 严格适当评分规则、朴素方案为何失败、温度缩放 |
-| [4 官方体系与公开信息的边界](https://zzkeepcurious.github.io/jev-system-one-survey/ch04.html) | 三原语到四原语的 API 形态、可外部验证的计算语义 |
-| [5 架构与实现形态](https://zzkeepcurious.github.io/jev-system-one-survey/ch05.html) | 官方逆向重建、六条开源路线、架构差异与开放问题 |
-| [6 训练方法与数据](https://zzkeepcurious.github.io/jev-system-one-survey/ch06.html) | P0–P4 五类训练、成本规模、37 仓库映射、数据卫生 |
-| [7 评测与验证](https://zzkeepcurious.github.io/jev-system-one-survey/ch07.html) | 基准解剖、五个指标、概率公理评测、最低评估协议 |
-| [8 应用与落地](https://zzkeepcurious.github.io/jev-system-one-survey/ch08.html) | 已公开场景、置信度级联、影子评估、成本模型、选型决策树 |
-| [9 失败模式与安全](https://zzkeepcurious.github.io/jev-system-one-survey/ch09.html) | 上下文翻转、选项语义、训练域瓶颈、输入侧攻击、防御清单 |
-| [10 共识、争议与开放问题](https://zzkeepcurious.github.io/jev-system-one-survey/ch10.html) | 四条共识、六个争议焦点、证据未闭合的研究问题 |
-| [11 历史谱系](https://zzkeepcurious.github.io/jev-system-one-survey/ch11.html) | 从 Brier 1950 到 Jev 发布后的生态涌现 |
-| [12 实践指南](https://zzkeepcurious.github.io/jev-system-one-survey/ch12.html) | 评估协议、阈值与成本建模、上线清单、与相邻范式辨析 |
-| [13 研究前沿与发展趋势](https://zzkeepcurious.github.io/jev-system-one-survey/ch13.html) | 活跃方向、演化趋势、弱信号 |
-| [14 结论与展望](https://zzkeepcurious.github.io/jev-system-one-survey/ch14.html) | 技术本质、核心洞察、谱系演化、未决问题 |
-| [参考文献](https://zzkeepcurious.github.io/jev-system-one-survey/refs.html) | 115 条，按来源分层标注 |
-| [附录 A–D](https://zzkeepcurious.github.io/jev-system-one-survey/appendix.html) | 数学推导、术语表、速查卡、检索策略与精读清单 |
+| [1 摘要与核心论点](https://zkeepcurious.github.io/jev-system-one-survey/ch01.html) | 背景、五条核心判断、快速决策 |
+| [2 问题定义与基本概念](https://zkeepcurious.github.io/jev-system-one-survey/ch02.html) | 为什么“生成”是决策的错误抽象、操作定义、术语 |
+| [3 校准机制与数学原理](https://zkeepcurious.github.io/jev-system-one-survey/ch03.html) | 严格适当评分规则、朴素方案为何失败、温度缩放 |
+| [4 官方体系与公开信息的边界](https://zkeepcurious.github.io/jev-system-one-survey/ch04.html) | 三原语到四原语的 API 形态、可外部验证的计算语义 |
+| [5 架构与实现形态](https://zkeepcurious.github.io/jev-system-one-survey/ch05.html) | 官方逆向重建、六条开源路线、架构差异与开放问题 |
+| [6 训练方法与数据](https://zkeepcurious.github.io/jev-system-one-survey/ch06.html) | P0–P4 五类训练、成本规模、37 仓库映射、数据卫生 |
+| [7 评测与验证](https://zkeepcurious.github.io/jev-system-one-survey/ch07.html) | 基准解剖、五个指标、概率公理评测、最低评估协议 |
+| [8 应用与落地](https://zkeepcurious.github.io/jev-system-one-survey/ch08.html) | 已公开场景、置信度级联、影子评估、成本模型、选型决策树 |
+| [9 失败模式与安全](https://zkeepcurious.github.io/jev-system-one-survey/ch09.html) | 上下文翻转、选项语义、训练域瓶颈、输入侧攻击、防御清单 |
+| [10 共识、争议与开放问题](https://zkeepcurious.github.io/jev-system-one-survey/ch10.html) | 四条共识、六个争议焦点、证据未闭合的研究问题 |
+| [11 历史谱系](https://zkeepcurious.github.io/jev-system-one-survey/ch11.html) | 从 Brier 1950 到 Jev 发布后的生态涌现 |
+| [12 实践指南](https://zkeepcurious.github.io/jev-system-one-survey/ch12.html) | 评估协议、阈值与成本建模、上线清单、与相邻范式辨析 |
+| [13 研究前沿与发展趋势](https://zkeepcurious.github.io/jev-system-one-survey/ch13.html) | 活跃方向、演化趋势、弱信号 |
+| [14 结论与展望](https://zkeepcurious.github.io/jev-system-one-survey/ch14.html) | 技术本质、核心洞察、谱系演化、未决问题 |
+| [参考文献](https://zkeepcurious.github.io/jev-system-one-survey/refs.html) | 115 条，按来源分层标注 |
+| [附录 A–D](https://zkeepcurious.github.io/jev-system-one-survey/appendix.html) | 数学推导、术语表、速查卡、检索策略与精读清单 |
 
 ## 证据标准
 
@@ -93,7 +93,7 @@ Scope: 14 chapters + appendices A–D, ~270k characters, 52 figures, 115 referen
 
 ```
 System One 决策模型（Jev）技术调研：形态、机制、实现谱系与选型，v1.0，2026-10。
-https://zzkeepcurious.github.io/jev-system-one-survey/
+https://zkeepcurious.github.io/jev-system-one-survey/
 ```
 
-许可：本文与全部图表采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（完整文本见 [LICENSE](LICENSE)），可自由转载、摘编、商用，只需注明作者 **ZZKeepCurious** 并附上原文链接。若发现事实错误或引文问题，欢迎在仓库 Issues 中指出。
+许可：本文与全部图表采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（完整文本见 [LICENSE](LICENSE)），可自由转载、摘编、商用，只需注明作者 **ZKeepCurious** 并附上原文链接。若发现事实错误或引文问题，欢迎在仓库 Issues 中指出。
